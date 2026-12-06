@@ -19,7 +19,7 @@ input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12p
 .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
 .sheet > .row:first-child{position:sticky;top:-18px;background:var(--card);padding:4px 0 8px;z-index:2}
 .top{background:var(--brand);color:#fff;padding:14px;position:sticky;top:0;z-index:40}.top .row{gap:6px}.top .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:800;font-size:18px;letter-spacing:-.3px}.logo span{opacity:.75;font-weight:500}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}.logo svg{flex:0 0 auto;width:34px;height:34px}.logo span{opacity:.75;font-weight:500}
 .ring{display:flex;gap:16px;align-items:center}.ring svg{flex:0 0 auto}
 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px}
 .flt{padding:10px 0;border-bottom:1px solid var(--line)}.flt:last-child{border-bottom:0}
@@ -68,6 +68,7 @@ const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(
 
 /* ---------- Sabitler ---------- */
 const DAY = 864e5;
+const ZS = '<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#fff"/><text x="22" y="30" text-anchor="middle" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="700" font-size="20" fill="#000">ZS</text></svg>';
 const FT0 = {
   sed:['Sediment filtre (PPS 5 mikron)',6], gac:['Granül aktif karbon (GAC)',6], cto:['Blok karbon (CTO)',6],
   mem:['Membran filtre (Vontron NSF)',12], ph:['pH alkali mineral filtre',12], b12:['B12 filtre',12],
@@ -193,7 +194,7 @@ window.addEventListener('hashchange', route);
 
 function landing(){
   const s = S.settings;
-  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(s.firm)}</div></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(s.firm)}</div></div></div>
   <div class="wrap">
     <div class="card"><h2>Cihaz bakım takibi</h2>
       <p class="mute small">Bakım durumunuzu ve geçmiş işlemleri görmek için arıtma cihazınızın üzerindeki QR kodu telefonunuzun kamerasıyla okutun.</p>
@@ -203,7 +204,7 @@ function landing(){
 }
 
 function loginView(){
-  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)} <span>Panel</span></div></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(S.settings.firm)} <span>Panel</span></div></div></div>
   <div class="wrap"><div class="card"><h2>Yönetici girişi</h2>
     <form id="lf"><label>E-posta</label><input name="email" type="email" autocomplete="username" required>
     <label>Şifre</label><input name="pw" type="password" autocomplete="current-password" required>
@@ -223,7 +224,7 @@ async function customerRoute(id){
   try {
     const [ds, ss] = await Promise.all([getDoc(doc(db,'devices',id)), getDoc(doc(db,'settings','main')).catch(()=>null)]);
     if(ss && ss.exists()) applySettings(ss.data());
-    if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
+    if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
     customer(fromDoc(ds.id, ds.data()));
   } catch(e){
     app.innerHTML = `<div class="wrap"><div class="card"><h2>Sayfa açılamadı</h2><p class="mute small">İnternet bağlantınızı kontrol edip tekrar deneyin. (${esc(e.code||e.message)})</p></div></div>`;
@@ -234,7 +235,7 @@ function customer(d){
   const n = nextMaint(d), [c,t] = state(n.left), s = S.settings;
   const wEnd = addMonths(d.install, d.warranty), wLeft = daysTo(wEnd);
   const xw = d.xw && d.xw.months ? {end:addMonths(d.xw.start, +d.xw.months)} : null;
-  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(s.firm)}</div></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(s.firm)}</div></div></div>
   <div class="wrap">
     <div class="small mute">Hoş geldiniz</div><h1 style="font-size:22px">${esc(d.owner)}</h1>
     <div class="small mute">${esc(d.model)} · Seri no ${esc(d.serial||'—')}</div>
@@ -301,7 +302,7 @@ function panel(){
   if(!S.ready){ app.innerHTML = '<div class="wrap"><p class="mute">Veriler yükleniyor…</p></div>'; return; }
   const tabs = [['ozet','Özet'],['cihaz','Cihazlar'],['talep','Talepler'],['ayar','Ayarlar']];
   const nw = S.requests.filter(r=>r.status==='yeni').length;
-  app.innerHTML = `<div class="top"><div class="in"><div class="row">${(sel||tab!=='ozet')?'<button id="bk" class="btn sec sm" aria-label="Geri">←</button>':''}<div class="logo">${esc(S.settings.firm)} <span>Panel</span></div></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="row">${(sel||tab!=='ozet')?'<button id="bk" class="btn sec sm" aria-label="Geri">←</button>':''}<div class="logo">${ZS}${esc(S.settings.firm)} <span>Panel</span></div></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
   <div class="wrap"><div class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}${k==='talep'&&nw?' ('+nw+')':''}</button>`).join('')}</div><div id="pv"></div></div>`;
   document.getElementById('out').onclick = e => { e.preventDefault(); signOut(auth).then(()=>{ location.hash=''; route(); }); };
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab=b.dataset.t; sel=null; panel(); });
@@ -374,7 +375,7 @@ function pCihaz(pv){
 function deviceForm(d){
   const edit = !!d;
   const nums = S.devices.map(x => +String(x.no||'').split('-')[1] || 0);
-  const v = d || {no:'ZR-' + (Math.max(1000, ...nums) + 1), owner:'', phone:'', address:'', model:Object.keys(MODELS)[0], serial:'', install:iso(Date.now()), warranty:24};
+  const v = d || {no:'ZS-' + (Math.max(1000, ...nums) + 1), owner:'', phone:'', address:'', model:Object.keys(MODELS)[0], serial:'', install:iso(Date.now()), warranty:24};
   const bg = sheet(`<div class="row between"><h2>${edit?'Müşteri bilgilerini düzenle':'Yeni cihaz kaydı'}</h2><button class="btn sec sm" data-close>Kapat</button></div>
   <form id="df"><label>Cihaz no (etikette görünür)</label><input name="no" value="${esc(v.no)}" required pattern="[A-Za-z0-9-]+">
   <label>Müşteri adı</label><input name="owner" value="${esc(v.owner)}" required><label>Telefon</label><input name="phone" type="tel" value="${esc(v.phone)}" required>
@@ -565,7 +566,7 @@ function importForm(){
       seen.add(pk);
       const raw = String(col(r,['model','cihaz'])).toLocaleLowerCase('tr').trim();
       const model = (raw && Object.keys(MODELS).find(m=>m.toLocaleLowerCase('tr').includes(raw))) || DEFMODEL;
-      const nd = {id:token(), no:'ZR-'+(++n), owner, phone, address:String(col(r,['adres'])).trim(), model, serial:'', install:date, warranty:24, added:iso(Date.now()), passive: date < cut,
+      const nd = {id:token(), no:'ZS-'+(++n), owner, phone, address:String(col(r,['adres'])).trim(), model, serial:'', install:date, warranty:24, added:iso(Date.now()), passive: date < cut,
         filters:mkFilters(model,date), history:[{date,title:'Kurulum / son bakım',items:['Excel ile aktarıldı'],tech:''}]};
       hydrate(nd); out.push(nd);
     });
