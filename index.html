@@ -38,6 +38,11 @@ input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12p
 #pv-print th{background:#e8e8e8}#pv-print thead{display:table-header-group}#pv-print tr{page-break-inside:avoid}
 #pv-print .late{font-weight:700}#pv-print .ptool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ccc}
 #pv-print .ptool select{width:auto;background:#fff;color:#000}
+.lblgrid{display:flex;flex-wrap:wrap;gap:2mm;align-content:flex-start}
+.lbl{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:1mm;padding:1.5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff;color:#000;font-family:system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.lbl.v{flex-direction:column}.lbl.cut{outline:.2mm dashed #888;outline-offset:-.2mm}
+.lbl .lq{flex:0 0 auto;width:26mm;height:26mm}.lbl .lq svg{display:block;width:100%;height:100%}
+.lbl .lt{text-align:center;line-height:1.15;overflow:hidden}
 @page{size:A4;margin:10mm}
 @media print{body>*:not(#pv-print){display:none!important}#pv-print{position:static;overflow:visible;padding:0}#pv-print .noprint{display:none!important}}
 </style>
@@ -352,7 +357,7 @@ function pCihaz(pv){
   const list = S.devices.filter(d => (d.owner+d.no+d.serial+d.phone).toLocaleLowerCase('tr').includes(ql)
     && (fl==='hepsi' || (fl==='bugun' ? d.added===today : !!d.added && d.added>=wk))).sort((a,b)=>a.owner.localeCompare(b.owner,'tr'));
   pv.innerHTML = `<div class="row" style="margin-top:12px"><input id="q" placeholder="İsim, cihaz no, telefon…" value="${esc(q)}"><button class="btn" id="add" style="flex:0 0 auto">+ Yeni</button></div>
-  <div class="tabs">${[['hepsi','Hepsi'],['bugun','Bugün eklenen'],['hafta','Son 7 gün']].map(([k,n])=>`<button data-fl="${k}" class="${fl===k?'on':''}">${n}</button>`).join('')}<button id="imp">📥 Excel'den yükle</button></div>
+  <div class="tabs">${[['hepsi','Hepsi'],['bugun','Bugün eklenen'],['hafta','Son 7 gün']].map(([k,n])=>`<button data-fl="${k}" class="${fl===k?'on':''}">${n}</button>`).join('')}<button id="imp">📥 Excel'den yükle</button><button id="lbl">🏷 Etiket yazdır</button></div>
   <div class="card"><div class="small mute" style="margin-bottom:4px">${list.length} kayıt</div>${list.slice(0,100).map(d=>{const n=nextMaint(d),[c]=state(n.left);return `<div class="li" data-id="${esc(d.id)}"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(d.model)}</div></div>${d.passive?'<span class="chip info">Pasif</span>':`<span class="chip ${c}">${n.left<0?Math.abs(n.left)+' g gecikti':n.left+' gün'}</span>`}</div>`}).join('')||'<p class="mute">Kayıt bulunamadı.</p>'}
   ${list.length>100?'<p class="small mute" style="margin-bottom:0">İlk 100 kayıt gösteriliyor, aramayı daraltın.</p>':''}</div>`;
   const qi = pv.querySelector('#q'); qi.oninput = () => { q=qi.value; pCihaz(pv); const n=pv.querySelector('#q'); n.focus(); n.setSelectionRange(q.length,q.length); };
@@ -360,6 +365,7 @@ function pCihaz(pv){
   pv.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { fl=b.dataset.fl; pCihaz(pv); });
   pv.querySelector('#add').onclick = () => deviceForm();
   pv.querySelector('#imp').onclick = () => importForm();
+  pv.querySelector('#lbl').onclick = () => labelPrint(list);
 }
 
 function deviceForm(d){
@@ -403,7 +409,7 @@ function pDetay(pv){
     <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" id="maint">Bakım / işlem kaydet</button><button class="btn sec" id="edit">Düzenle</button></div>
     <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="tel:${esc(d.phone.replace(/\s/g,''))}">Ara</a><a class="btn sec" style="flex:1" href="${esc(mapLink(d.address))}" target="_blank" rel="noopener">📍 Haritada aç</a></div>
     <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" id="xw">Ek garanti</button><button class="btn sec" style="flex:1" id="pas">${d.passive?'Takibe al':'Pasife al'}</button></div>
-    <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Müşteri ekranını aç</a></div></div>
+    <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Müşteri ekranını aç</a><button class="btn sec" id="lbl1">🏷 QR etiketi</button></div></div>
   <div class="card"><h2>QR etiket adresi</h2><p class="small mute">Etiketteki QR kod bu adresi açar. Adres cihaza özeldir, başkası tahmin edemez.</p>
     <div class="code">${esc(url)}</div>
     <div class="row" style="margin-top:10px"><button class="btn sec sm" id="cp">Adresi kopyala</button></div></div>
@@ -416,6 +422,7 @@ function pDetay(pv){
   pv.querySelector('#maint').onclick = () => maintForm(d);
   pv.querySelector('#edit').onclick = () => deviceForm(d);
   pv.querySelector('#xw').onclick = () => xwForm(d);
+  pv.querySelector('#lbl1').onclick = () => labelPrint([d]);
   pv.querySelector('#pas').onclick = async () => { d.passive = !d.passive; if(await saveDevice(d)){ panel(); toast(d.passive?'Pasife alındı':'Takibe alındı'); } };
   pv.querySelector('#del').onclick = async () => {
     if(!confirm(d.owner + ' kaydı silinsin mi?\nBu cihazın QR adresi de çalışmaz hale gelir. Geri alınamaz.')) return;
@@ -491,6 +498,44 @@ function pTalep(pv){
   pv.querySelectorAll('[data-fin]').forEach(b => b.onclick = () => { const r=S.requests.find(r=>r.id===b.dataset.fin), d=dev(r.device); if(d) maintForm(d, r.id); else toast('Cihaz kaydı silinmiş'); });
   pv.querySelectorAll('[data-s]').forEach(s => s.onchange = async () => { const r=S.requests.find(r=>r.id===s.dataset.s); r.status=s.value; if(await saveReq(r)){ toast('Durum güncellendi'); pTalep(pv); } });
   pv.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if(dev(b.dataset.go)){ tab='cihaz'; sel=b.dataset.go; panel(); } });
+}
+
+/* ---------- QR etiket yazdırma (30x50 mm) ---------- */
+const loadQR = () => window.qrcode ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=ok; s.onerror=()=>no(new Error('QR kütüphanesi yüklenemedi, internetinizi kontrol edin')); document.head.appendChild(s); });
+function qrSvg(text){
+  const q = qrcode(0,'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 2, t = n + 2*m; let p = '';
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) p += `M${c+m} ${r+m}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${t} ${t}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
+}
+let LBL = {txt:'both', dir:'v', copies:1, cut:true};
+function labelPrint(list, o){
+  LBL = {...LBL, ...(o||{})};
+  if(!list.length){ toast('Yazdırılacak kayıt yok'); return; }
+  loadQR().then(() => {
+    const vert = LBL.dir==='v', w = vert?30:50, h = vert?50:30, k = vert?1:.85, st = S.settings;
+    const txt = d => (LBL.txt!=='phone' ? `<div style="font-weight:700;font-size:${(LBL.txt==='firm'?8:6.2)*k}pt">${esc(st.firm)}</div>` : '')
+      + (LBL.txt!=='firm' ? `<div style="font-weight:700;font-size:${(LBL.txt==='phone'?9:7.8)*k}pt">${esc(st.phone)}</div>` : '')
+      + `<div style="font-size:${5*k}pt">${esc(d.no)}</div>`;
+    const cells = list.flatMap(d => Array(Math.max(1,+LBL.copies||1)).fill(d));
+    const old = document.getElementById('pv-print'); if(old) old.remove();
+    const el = document.createElement('div'); el.id = 'pv-print';
+    const sv = {}; 
+    el.innerHTML = `<div class="noprint ptool"><select id="lb-txt">${[['both','Firma adı + telefon'],['phone','Sadece telefon'],['firm','Sadece firma adı']].map(([v,t])=>`<option value="${v}" ${v===LBL.txt?'selected':''}>${t}</option>`).join('')}</select>
+      <select id="lb-dir"><option value="v" ${vert?'selected':''}>Dikey 30×50 mm</option><option value="h" ${vert?'':'selected'}>Yatay 50×30 mm</option></select>
+      <label style="margin:0;font-weight:400">Adet <input id="lb-n" type="number" min="1" max="20" value="${esc(LBL.copies)}" style="width:60px;background:#fff;color:#000"></label>
+      <label style="margin:0;font-weight:400"><input id="lb-c" type="checkbox" ${LBL.cut?'checked':''} style="width:auto"> Kesim çizgisi</label>
+      <button class="btn" id="pr-go">🖨 Yazdır</button><button class="btn sec" id="pr-x">Kapat</button>
+      <span class="small" style="color:#444;flex-basis:100%">${cells.length} etiket. Yazdır penceresinde kağıt A4, ölçek %100 olsun ("sığdır" seçmeyin). İlk denemeyi düz kağıda yapın.</span></div>
+      <div class="lblgrid">${cells.map(d=>`<div class="lbl ${vert?'v':''} ${LBL.cut?'cut':''}" style="width:${w}mm;height:${h}mm"><div class="lq">${sv[d.id]||(sv[d.id]=qrSvg(link(d)))}</div><div class="lt">${txt(d)}</div></div>`).join('')}</div>`;
+    document.body.appendChild(el);
+    el.querySelector('#lb-txt').onchange = e => labelPrint(list,{txt:e.target.value});
+    el.querySelector('#lb-dir').onchange = e => labelPrint(list,{dir:e.target.value});
+    el.querySelector('#lb-n').onchange = e => labelPrint(list,{copies:Math.min(20,Math.max(1,+e.target.value||1))});
+    el.querySelector('#lb-c').onchange = e => labelPrint(list,{cut:e.target.checked});
+    el.querySelector('#pr-x').onclick = () => el.remove();
+    el.querySelector('#pr-go').onclick = () => { try { window.print(); } catch(err) { toast('Yazdırma açılamadı'); } };
+  }).catch(e => toast(e.message));
 }
 
 /* ---------- Excel'den toplu yükleme ---------- */
