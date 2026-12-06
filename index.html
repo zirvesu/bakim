@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ZİRVE SU ARITMA — Bakım ve Servis</title>
+<style>
+:root{--bg:#f3f7fa;--card:#fff;--ink:#10212e;--mute:#5b6f7e;--line:#dfe8ef;--brand:#0a7cc2;--brand2:#e3f2fb;--ok:#1a8a5a;--okb:#e2f5ec;--warn:#b86e00;--warnb:#fdf1dc;--bad:#c23b31;--badb:#fbe6e4}
+@media (prefers-color-scheme:dark){:root{--bg:#0c151c;--card:#14212b;--ink:#e6eef4;--mute:#94a8b6;--line:#243542;--brand:#3aa4e6;--brand2:#132f42;--ok:#4cc48e;--okb:#12322a;--warn:#e6a23c;--warnb:#3a2c12;--bad:#f07167;--badb:#3d1c1a}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:0;line-height:1.2}h2{font-size:17px}h3{font-size:15px}a{color:var(--brand)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px 90px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:600 15px system-ui,sans-serif;background:var(--brand);color:#fff;cursor:pointer;text-decoration:none}.btn.sec{background:var(--brand2);color:var(--brand)}.btn.full{width:100%}.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.mute{color:var(--mute)}.small{font-size:13px}.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--brand2);color:var(--brand)}
+input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
+.top{background:var(--brand);color:#fff;padding:14px}.top .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.3px}.logo span{opacity:.75;font-weight:500}
+.ring{display:flex;gap:16px;align-items:center}.ring svg{flex:0 0 auto}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px}
+.flt{padding:10px 0;border-bottom:1px solid var(--line)}.flt:last-child{border-bottom:0}
+.tl{position:relative;padding-left:18px;margin-top:12px}.tl:before{content:"";position:absolute;left:5px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tli{position:relative;padding-bottom:14px}.tli:before{content:"";position:absolute;left:-17px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--brand)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px}.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font:600 14px system-ui,sans-serif;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}.stat b{display:block;font-size:26px}
+.li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.li:last-child{border-bottom:0}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:15px}.chk input{width:20px;height:20px}
+.reasons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.reasons button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 8px;font:600 14px system-ui,sans-serif;cursor:pointer;text-align:left}.reasons button.on{border-color:var(--brand);background:var(--brand2);color:var(--brand)}
+.code{font:13px ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;word-break:break-all}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:99;max-width:90vw}
+#pv-print{position:fixed;inset:0;background:#fff;color:#000;overflow:auto;z-index:100;padding:14px;font-family:system-ui,sans-serif}
+#pv-print h1{font-size:18px;margin:0 0 2px}#pv-print .sub{font-size:12px;margin:0 0 8px;color:#444}
+#pv-print table{width:100%;border-collapse:collapse;font-size:11.5px}#pv-print th,#pv-print td{border:1px solid #888;padding:3px 5px;text-align:left;vertical-align:top}
+#pv-print th{background:#e8e8e8}#pv-print thead{display:table-header-group}#pv-print tr{page-break-inside:avoid}
+#pv-print .late{font-weight:700}#pv-print .ptool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ccc}
+#pv-print .ptool select{width:auto;background:#fff;color:#000}
+@page{size:A4;margin:10mm}
+@media print{body>*:not(#pv-print){display:none!important}#pv-print{position:static;overflow:visible;padding:0}#pv-print .noprint{display:none!important}}
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><p class="mute">Yükleniyor…</p></div></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDxjAIL46t3EOSX0NUY_r6qr9kvbIEXMm8",
+  authDomain: "zirve-su-aritma.firebaseapp.com",
+  projectId: "zirve-su-aritma",
+  storageBucket: "zirve-su-aritma.firebasestorage.app",
+  messagingSenderId: "562316403952",
+  appId: "1:562316403952:web:d2153bfe52bc88f54f8e35"
+};
+const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(fb);
+
+/* ---------- Sabitler ---------- */
+const DAY = 864e5;
+/* Filtre türleri: ad, varsayılan ömür (ay). Süreler tahmini; Ayarlar'dan değiştirilir. */
+const FT = {
+  sed:['Sediment filtre (PPS 5 mikron)',6], gac:['Granül aktif karbon (GAC)',6], cto:['Blok karbon (CTO)',6],
+  mem:['Membran filtre (Vontron NSF)',24], ph:['pH alkali mineral filtre',12], b12:['B12 filtre',12],
+  orp:['Antioksidan ORP mineral filtre',12], post:['Son karbon (post carbon)',12],
+  i_kartus:['Kartuş filtre',3], i_media:['Multimedya filtre dolgusu',24], i_karbon:['Aktif karbon dolgusu',12],
+  i_mem:['RO membranlar',36], i_anti:['Antiskalan kimyasal',3], i_recine:['Yumuşatma reçinesi',60], i_tuz:['Rejenerasyon tuzu',1]
+};
+const HOME = k => ['sed','gac','cto','mem',k,'post'], IND = ['i_kartus','i_media','i_karbon','i_mem','i_anti'];
+const MODELS = {
+  'Herbaqua Gold Platinum (Antioksidan)':HOME('orp'), 'Herbaqua Gold (B12, pompasız)':HOME('b12'),
+  'Herbaqua Silver Black (pH, pompalı)':HOME('ph'), 'Herbaqua Silver Black (pH, pompasız)':HOME('ph'),
+  'Herbaqua Silver White (Alkaline, pompalı)':HOME('ph'), 'Herbaqua Silver White (pH, pompasız)':HOME('ph'),
+  'Herbaqua Diji (pH, pompalı)':HOME('ph'),
+  'RO-Compact 160 (endüstriyel)':IND, 'RO-OMEGA 250 (endüstriyel)':IND, 'RO-OMEGA 500 (endüstriyel)':IND,
+  'Su Yumuşatma Sistemi':['i_kartus','i_recine','i_tuz']
+};
+const REASONS = ['Filtre değişimi','Su gelmiyor / az geliyor','Su sızıntısı','Tat veya koku','Cihaz ses yapıyor','Taşıma / yeniden kurulum','Diğer'];
+const STATUS = {yeni:['Alındı','info'],plan:['Planlandı','warn'],tamam:['Tamamlandı','ok'],iptal:['İptal','bad']};
+
+const iso = d => new Date(d).toISOString().slice(0,10);
+const addMonths = (s,m) => { const d = new Date(s); d.setMonth(d.getMonth()+m); return d; };
+const daysTo = d => Math.ceil((new Date(d) - new Date(iso(Date.now()))) / DAY);
+const fmt = s => new Date(s).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const token = () => { const a = new Uint8Array(12); crypto.getRandomValues(a); return Array.from(a, b => 'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join(''); };
+
+function mkFilters(model, dates){ return (MODELS[model]||HOME('ph')).map(k => ({k, last: typeof dates==='string' ? dates : dates[k]})); }
+function hydrate(d){ d.filters.forEach(f => {
+  Object.defineProperty(f,'n',{get:()=>(FT[f.k]||[f.k])[0],configurable:true});
+  Object.defineProperty(f,'l',{get:()=>+(S.settings.life[f.k] ?? (FT[f.k]||[0,12])[1]),configurable:true});
+}); }
+
+/* ---------- Durum (Firestore'dan gelir) ---------- */
+const DEFAULT_SETTINGS = {firm:'ZİRVE SU ARITMA', phone:'0542 219 10 53', wa:'905422191053', address:'Kurtuluş Mah. Atatürk Bulvarı No: 31/B, Nazilli / Aydın', life:{}};
+let S = {settings:{...DEFAULT_SETTINGS}, devices:[], requests:[], ready:false};
+let user = null, authReady = false, unsubs = [];
+
+function applySettings(x){ S.settings = {...DEFAULT_SETTINGS, ...(x||{}), life:{...((x&&x.life)||{})}}; }
+function fromDoc(id, x){ const d = {id, ...x, filters:(x.filters||[]).map(f=>({k:f.k,last:f.last})), history:x.history||[]}; hydrate(d); return d; }
+const devPayload = d => ({no:d.no||'', owner:d.owner||'', phone:d.phone||'', address:d.address||'', model:d.model, serial:d.serial||'', install:d.install, warranty:+d.warranty||0,
+  filters:d.filters.map(f=>({k:f.k,last:f.last})), history:d.history.map(h=>({date:h.date,title:h.title,items:h.items||[],tech:h.tech||''}))});
+const reqPayload = r => ({device:r.device, reason:r.reason, date:r.date, slot:r.slot, phone:r.phone, note:r.note||'', status:r.status, created:r.created});
+
+async function run(promise, okMsg){
+  try { await promise; if(okMsg) toast(okMsg); return true; }
+  catch(e){ toast('Kaydedilemedi: ' + (e.code || e.message)); return false; }
+}
+const saveDevice = d => run(setDoc(doc(db,'devices',d.id), devPayload(d)));
+const saveReq = r => run(setDoc(doc(db,'requests',r.id), reqPayload(r)));
+const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life}));
+
+function startSync(){
+  stopSync();
+  const err = e => toast('Bağlantı hatası: ' + (e.code || e.message));
+  unsubs.push(onSnapshot(collection(db,'devices'), s => { S.devices = s.docs.map(x => fromDoc(x.id, x.data())); S.ready = true; refresh(); }, err));
+  unsubs.push(onSnapshot(collection(db,'requests'), s => { S.requests = s.docs.map(x => ({id:x.id, ...x.data()})); refresh(); }, err));
+  unsubs.push(onSnapshot(doc(db,'settings','main'), s => { applySettings(s.exists() ? s.data() : null); refresh(); }, err));
+}
+function stopSync(){ unsubs.forEach(u => u()); unsubs = []; S.devices = []; S.requests = []; S.ready = false; }
+function refresh(){
+  if(!user || location.hash !== '#panel') return;
+  const ae = document.activeElement;
+  if(ae && ae.closest && ae.closest('#app') && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)) return;
+  panel();
+}
+onAuthStateChanged(auth, u => { user = u; authReady = true; if(u) startSync(); else stopSync(); route(); });
+
+/* ---------- Hesaplar ---------- */
+function filterInfo(f){
+  const due = addMonths(f.last, f.l), left = daysTo(due), total = Math.round((due - new Date(f.last))/DAY);
+  return {due, left, pct: Math.max(0, Math.min(100, Math.round(left/total*100)))};
+}
+function nextMaint(d){
+  let best=null; d.filters.forEach(f => { const i=filterInfo(f); if(!best || i.left < best.left) best={...i,f}; });
+  return best || {due:new Date(), left:9999, pct:100, f:{n:'—'}};
+}
+function state(left){ return left < 0 ? ['bad','Bakım gecikti'] : left <= 30 ? ['warn','Bakım yaklaşıyor'] : ['ok','Her şey yolunda']; }
+const dev = id => S.devices.find(d => d.id === id);
+const link = d => location.origin + location.pathname + '#c-' + d.id;
+
+/* ---------- Yardımcılar ---------- */
+const app = document.getElementById('app');
+function toast(t){ const el=document.createElement('div'); el.className='toast'; el.textContent=t; document.body.appendChild(el); setTimeout(()=>el.remove(),2800); }
+function sheet(html){ const bg=document.createElement('div'); bg.className='sheetbg'; bg.innerHTML='<div class="sheet">'+html+'</div>';
+  bg.addEventListener('click', e => { if(e.target===bg || e.target.closest('[data-close]')) bg.remove(); }); document.body.appendChild(bg); return bg; }
+async function copy(t){ try { await navigator.clipboard.writeText(t); toast('Kopyalandı'); } catch(e) { toast('Kopyalanamadı, elle seçin'); } }
+function ring(left, pct){
+  const [c] = state(left), col = getComputedStyle(document.documentElement).getPropertyValue('--'+c).trim();
+  const r=46, L=2*Math.PI*r, p = left<0 ? 100 : pct;
+  return `<svg width="116" height="116" viewBox="0 0 116 116"><circle cx="58" cy="58" r="${r}" fill="none" stroke="var(--line)" stroke-width="10"/>
+  <circle cx="58" cy="58" r="${r}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${L}" stroke-dashoffset="${left<0?0:L*(1-p/100)}" transform="rotate(-90 58 58)"/>
+  <text x="58" y="56" text-anchor="middle" font-size="28" font-weight="800" fill="var(--ink)">${Math.abs(left)}</text>
+  <text x="58" y="76" text-anchor="middle" font-size="12" fill="var(--mute)">${left<0?'gün geçti':'gün kaldı'}</text></svg>`;
+}
+const waLink = (num, msg) => 'https://wa.me/' + num.replace(/\D/g,'') + '?text=' + encodeURIComponent(msg);
+const toWa = p => { let n=p.replace(/\D/g,''); if(n.startsWith('0')) n='9'+n; return n; };
+
+/* ---------- Yönlendirme ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  if(h.startsWith('c-')) return customerRoute(h.slice(2));
+  if(h === 'panel'){
+    if(!authReady) { app.innerHTML = '<div class="wrap"><p class="mute">Yükleniyor…</p></div>'; return; }
+    return user ? panel() : loginView();
+  }
+  landing();
+}
+window.addEventListener('hashchange', route);
+
+function landing(){
+  const s = S.settings;
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(s.firm)}</div></div></div>
+  <div class="wrap">
+    <div class="card"><h2>Cihaz bakım takibi</h2>
+      <p class="mute small">Bakım durumunuzu ve geçmiş işlemleri görmek için arıtma cihazınızın üzerindeki QR kodu telefonunuzun kamerasıyla okutun.</p>
+      <div class="row" style="margin-top:12px"><a class="btn sec" style="flex:1" href="tel:${esc(s.phone.replace(/\s/g,''))}">Ara: ${esc(s.phone)}</a></div></div>
+    <p class="small mute" style="text-align:center;margin-top:24px"><a href="#panel">Yönetici girişi</a></p>
+  </div>`;
+}
+
+function loginView(){
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)} <span>Panel</span></div></div></div>
+  <div class="wrap"><div class="card"><h2>Yönetici girişi</h2>
+    <form id="lf"><label>E-posta</label><input name="email" type="email" autocomplete="username" required>
+    <label>Şifre</label><input name="pw" type="password" autocomplete="current-password" required>
+    <p id="lerr" class="small" style="color:var(--bad)"></p>
+    <button class="btn full">Giriş yap</button></form></div>
+    <p class="small mute" style="text-align:center"><a href="#">← Ana sayfa</a></p></div>`;
+  document.getElementById('lf').onsubmit = async e => {
+    e.preventDefault(); const f = new FormData(e.target), er = document.getElementById('lerr'); er.textContent = '';
+    try { await signInWithEmailAndPassword(auth, f.get('email').trim(), f.get('pw')); }
+    catch(err){ er.textContent = /invalid|wrong|user-not-found|credential/.test(err.code||'') ? 'E-posta veya şifre hatalı.' : 'Giriş yapılamadı: ' + (err.code||err.message); }
+  };
+}
+
+/* ---------- Müşteri ekranı (QR ile açılır, giriş gerekmez) ---------- */
+async function customerRoute(id){
+  app.innerHTML = '<div class="wrap"><p class="mute">Yükleniyor…</p></div>';
+  try {
+    const [ds, ss] = await Promise.all([getDoc(doc(db,'devices',id)), getDoc(doc(db,'settings','main')).catch(()=>null)]);
+    if(ss && ss.exists()) applySettings(ss.data());
+    if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
+    customer(fromDoc(ds.id, ds.data()));
+  } catch(e){
+    app.innerHTML = `<div class="wrap"><div class="card"><h2>Sayfa açılamadı</h2><p class="mute small">İnternet bağlantınızı kontrol edip tekrar deneyin. (${esc(e.code||e.message)})</p></div></div>`;
+  }
+}
+
+function customer(d){
+  const n = nextMaint(d), [c,t] = state(n.left), s = S.settings;
+  const wEnd = addMonths(d.install, d.warranty), wLeft = daysTo(wEnd);
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(s.firm)}</div></div></div>
+  <div class="wrap">
+    <div class="small mute">Hoş geldiniz</div><h1 style="font-size:22px">${esc(d.owner)}</h1>
+    <div class="small mute">${esc(d.model)} · Seri no ${esc(d.serial||'—')}</div>
+
+    <div class="card"><div class="ring">${ring(n.left, n.pct)}
+      <div><span class="chip ${c}">${t}</span>
+        <p style="margin:8px 0 2px"><b>Sonraki bakım:</b> ${fmt(n.due)}</p>
+        <p class="small mute" style="margin:0">İlk değişecek: ${esc(n.f.n)}</p></div></div>
+      <button class="btn full" style="margin-top:14px" id="newReq">Servis talebi oluştur</button>
+      <div class="row" style="margin-top:8px">
+        <a class="btn sec" style="flex:1" href="tel:${esc(s.phone.replace(/\s/g,''))}">Ara</a>
+        <a class="btn sec" style="flex:1" href="${esc(waLink(s.wa,'Merhaba, '+(d.no||'')+' numaralı cihazım hakkında yazıyorum.'))}">WhatsApp</a>
+      </div>
+      <p class="small mute" style="margin:8px 0 0;text-align:center">Servis hattı: ${esc(s.phone)}<br><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.address||'')}">${esc(s.address||'')}</a></p>
+    </div>
+
+    <div class="card"><h2>Filtre durumu</h2>
+      ${d.filters.map(f=>{const i=filterInfo(f),[fc]=state(i.left);return `<div class="flt"><div class="row between"><b style="font-size:14px">${esc(f.n)}</b><span class="small" style="color:var(--${fc})">${i.left<0?Math.abs(i.left)+' gün gecikti':i.left+' gün'}</span></div>
+      <div class="bar"><i style="width:${i.left<0?100:i.pct}%;background:var(--${fc})"></i></div>
+      <div class="small mute" style="margin-top:4px">Son değişim ${fmt(f.last)} · ömrü ${f.l} ay</div></div>`}).join('')}
+    </div>
+
+    <div class="card"><h2>Son yapılan işlemler</h2><div class="tl">
+      ${d.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<div class="tli"><div class="row between"><b>${esc(h.title)}</b><span class="small mute">${fmt(h.date)}</span></div>
+      <div class="small mute">${(h.items||[]).map(esc).join(' · ')}</div>${h.tech?`<div class="small mute">Teknisyen: ${esc(h.tech)}</div>`:''}</div>`).join('')}
+    </div></div>
+
+    <div class="card"><div class="row between"><div><h3>Garanti</h3><div class="small mute">Kurulum ${fmt(d.install)}</div></div>
+      <span class="chip ${wLeft>0?'ok':'bad'}">${wLeft>0?fmt(wEnd)+"'e kadar":'Sona erdi'}</span></div></div>
+  </div>`;
+  document.getElementById('newReq').onclick = () => requestForm(d);
+}
+
+function requestForm(d){
+  let reason = nextMaint(d).left <= 30 ? REASONS[0] : '';
+  const bg = sheet(`<div class="row between"><h2>Servis talebi</h2><button class="btn sec sm" data-close>Kapat</button></div>
+    <p class="small mute">${esc(d.model)}</p>
+    <label>Sorun nedir?</label><div class="reasons">${REASONS.map(r=>`<button type="button" data-r="${esc(r)}" class="${r===reason?'on':''}">${esc(r)}</button>`).join('')}</div>
+    <form id="rf"><label>Tercih ettiğiniz gün</label><input type="date" name="date" required min="${iso(Date.now())}" value="${iso(Date.now()+DAY)}">
+    <label>Saat aralığı</label><select name="slot"><option>Sabah (09–12)</option><option>Öğleden sonra (12–17)</option><option>Akşam (17–20)</option></select>
+    <label>Telefon</label><input name="phone" type="tel" required maxlength="30" value="${esc(d.phone)}">
+    <label>Not (isteğe bağlı)</label><textarea name="note" rows="3" maxlength="400" placeholder="Örn. mutfak dolabında su birikiyor"></textarea>
+    <p id="rerr" class="small" style="color:var(--bad)"></p>
+    <button class="btn full" id="rsend">Talebi gönder</button></form>`);
+  bg.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { reason=b.dataset.r; bg.querySelectorAll('[data-r]').forEach(x=>x.classList.toggle('on',x===b)); });
+  bg.querySelector('#rf').onsubmit = async e => {
+    e.preventDefault(); const er = bg.querySelector('#rerr');
+    if(!reason){ er.textContent='Lütfen bir sorun seçin.'; return; }
+    const f = new FormData(e.target), btn = bg.querySelector('#rsend'); btn.disabled = true;
+    const id = 'S-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random()*90+10);
+    const r = {id, device:d.id, reason, date:f.get('date'), slot:f.get('slot'), phone:f.get('phone'), note:f.get('note'), status:'yeni', created:iso(Date.now())};
+    try { await setDoc(doc(db,'requests',id), reqPayload(r)); }
+    catch(err){ btn.disabled = false; er.textContent = 'Talep gönderilemedi, lütfen tekrar deneyin ya da bizi arayın. (' + (err.code||err.message) + ')'; return; }
+    bg.querySelector('.sheet').innerHTML = `<div style="text-align:center;padding:20px 0"><div style="font-size:44px">✓</div><h2>Talebiniz alındı</h2>
+      <p class="mute">Takip numaranız <b>${esc(id)}</b>. Ekibimiz randevuyu onaylamak için sizi arayacak.</p><button class="btn full" data-close>Tamam</button></div>`;
+  };
+}
+
+/* ---------- Yönetim paneli (giriş gerekir) ---------- */
+let tab = 'ozet', sel = null, q = '';
+function panel(){
+  if(!user) return loginView();
+  if(!S.ready){ app.innerHTML = '<div class="wrap"><p class="mute">Veriler yükleniyor…</p></div>'; return; }
+  const tabs = [['ozet','Özet'],['cihaz','Cihazlar'],['talep','Talepler'],['ayar','Ayarlar']];
+  const open = S.requests.filter(r=>r.status==='yeni'||r.status==='plan').length;
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)} <span>Panel</span></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
+  <div class="wrap"><div class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}${k==='talep'&&open?' ('+open+')':''}</button>`).join('')}</div><div id="pv"></div></div>`;
+  document.getElementById('out').onclick = e => { e.preventDefault(); signOut(auth).then(()=>{ location.hash=''; route(); }); };
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab=b.dataset.t; sel=null; panel(); });
+  const pv = document.getElementById('pv');
+  ({ozet:pOzet, cihaz:v=>sel&&dev(sel)?pDetay(v):pCihaz(v), talep:pTalep, ayar:pAyar})[tab](pv);
+}
+
+function pOzet(pv){
+  const list = S.devices.map(d=>({d,n:nextMaint(d)})).sort((a,b)=>a.n.left-b.n.left);
+  const late = list.filter(x=>x.n.left<0), soon = list.filter(x=>x.n.left>=0&&x.n.left<=30);
+  const nw = S.requests.filter(r=>r.status==='yeni').length;
+  const show = [...late,...soon];
+  pv.innerHTML = `<div class="stats">
+    <div class="stat"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
+    <div class="stat"><span class="small mute">Yeni servis talebi</span><b style="color:var(--brand)">${nw}</b></div>
+    <div class="stat"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
+    <div class="stat"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
+  <div class="card"><div class="row between"><h2>Aranacak müşteriler</h2><button class="btn sec sm" id="prt">🖨 Liste çıktısı (A4)</button></div><p class="small mute">Bakımı gelen veya geçen cihazlar. WhatsApp ile tek dokunuşla hatırlatma gönderin.</p>
+    ${show.slice(0,60).map(({d,n})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(n.f.n)} · ${n.left<0?Math.abs(n.left)+' gün gecikti':n.left+' gün kaldı'}</div></div>
+      <a class="btn sm" href="${esc(waLink(toWa(d.phone),`Merhaba ${d.owner}, ${S.settings.firm} olarak yazıyoruz. ${d.model} cihazınızın filtre bakım zamanı ${n.left<0?'geçti':'yaklaştı'}. Size uygun bir gün belirleyelim mi?`))}">Hatırlat</a></div>`).join('') || '<p class="mute">Bekleyen bakım yok.</p>'}
+    ${show.length>60?`<p class="small mute" style="margin-bottom:0">İlk 60 müşteri gösteriliyor. Tamamı için A4 çıktısını kullanın.</p>`:''}
+  </div>`;
+  pv.querySelector('#prt').onclick = () => printList();
+}
+
+/* ---------- A4 çıktı: bakımı gelen/geçen müşteri listesi ---------- */
+function printList(days){
+  days = days===undefined ? 30 : +days;
+  const rows = S.devices.map(d=>({d,n:nextMaint(d)})).filter(x=>x.n.left<=days).sort((a,b)=>a.n.left-b.n.left);
+  const old = document.getElementById('pv-print'); if(old) old.remove();
+  const el = document.createElement('div'); el.id='pv-print';
+  const opts = [[0,'Sadece bakımı geçenler'],[30,'Geçenler + 30 gün içinde'],[60,'Geçenler + 60 gün içinde'],[90,'Geçenler + 90 gün içinde']];
+  const sd = s => new Date(s).toLocaleDateString('tr-TR');
+  el.innerHTML = `<div class="noprint ptool"><select id="pr-days">${opts.map(([v,t])=>`<option value="${v}" ${v===days?'selected':''}>${t}</option>`).join('')}</select>
+    <button class="btn" id="pr-go">🖨 Yazdır</button><button class="btn sec" id="pr-x">Kapat</button>
+    <span class="small" style="color:#444">Yazdır penceresinde kağıt: A4.</span></div>
+  <h1>${esc(S.settings.firm)} — Bakım Listesi</h1>
+  <p class="sub">${sd(Date.now())} · ${rows.length} müşteri · en çok geciken en üstte</p>
+  <table><thead><tr><th>#</th><th>Müşteri</th><th>Telefon</th><th>Adres</th><th>Cihaz</th><th>Bakım tarihi</th><th>Durum</th><th>Aradım</th></tr></thead><tbody>
+  ${rows.map(({d,n},i)=>{const more=d.filters.filter(f=>filterInfo(f).left<=days).length-1;return `<tr><td>${i+1}</td><td><b>${esc(d.owner)}</b></td><td style="white-space:nowrap">${esc(d.phone)}</td><td>${esc(d.address||'')}</td>
+    <td>${esc(d.no)}<br>${esc(n.f.n)}${more>0?' +'+more+' filtre':''}</td><td style="white-space:nowrap">${sd(n.due)}</td>
+    <td class="${n.left<0?'late':''}" style="white-space:nowrap">${n.left<0?Math.abs(n.left)+' gün geçti':n.left+' gün kaldı'}</td><td style="text-align:center">☐</td></tr>`}).join('')}
+  </tbody></table>${rows.length?'':'<p>Listelenecek müşteri yok.</p>'}`;
+  document.body.appendChild(el);
+  el.querySelector('#pr-days').onchange = e => printList(e.target.value);
+  el.querySelector('#pr-x').onclick = () => el.remove();
+  el.querySelector('#pr-go').onclick = () => { try { window.print(); } catch(err) { toast('Yazdırma açılamadı'); } };
+}
+
+function pCihaz(pv){
+  const ql = q.toLocaleLowerCase('tr');
+  const list = S.devices.filter(d => (d.owner+d.no+d.serial+d.phone).toLocaleLowerCase('tr').includes(ql)).sort((a,b)=>a.owner.localeCompare(b.owner,'tr'));
+  pv.innerHTML = `<div class="row" style="margin-top:12px"><input id="q" placeholder="İsim, cihaz no, telefon…" value="${esc(q)}"><button class="btn" id="add" style="flex:0 0 auto">+ Yeni</button></div>
+  <div class="card"><div class="small mute" style="margin-bottom:4px">${list.length} kayıt</div>${list.slice(0,100).map(d=>{const n=nextMaint(d),[c]=state(n.left);return `<div class="li" data-id="${esc(d.id)}"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(d.model)}</div></div><span class="chip ${c}">${n.left<0?Math.abs(n.left)+' g gecikti':n.left+' gün'}</span></div>`}).join('')||'<p class="mute">Kayıt bulunamadı.</p>'}
+  ${list.length>100?'<p class="small mute" style="margin-bottom:0">İlk 100 kayıt gösteriliyor, aramayı daraltın.</p>':''}</div>`;
+  const qi = pv.querySelector('#q'); qi.oninput = () => { q=qi.value; pCihaz(pv); const n=pv.querySelector('#q'); n.focus(); n.setSelectionRange(q.length,q.length); };
+  pv.querySelectorAll('[data-id]').forEach(r => r.onclick = () => { sel=r.dataset.id; panel(); });
+  pv.querySelector('#add').onclick = () => deviceForm();
+}
+
+function deviceForm(d){
+  const edit = !!d;
+  const nums = S.devices.map(x => +String(x.no||'').split('-')[1] || 0);
+  const v = d || {no:'ZR-' + (Math.max(1000, ...nums) + 1), owner:'', phone:'', address:'', model:Object.keys(MODELS)[0], serial:'', install:iso(Date.now()), warranty:24};
+  const bg = sheet(`<div class="row between"><h2>${edit?'Müşteri bilgilerini düzenle':'Yeni cihaz kaydı'}</h2><button class="btn sec sm" data-close>Kapat</button></div>
+  <form id="df"><label>Cihaz no (etikette görünür)</label><input name="no" value="${esc(v.no)}" required pattern="[A-Za-z0-9-]+">
+  <label>Müşteri adı</label><input name="owner" value="${esc(v.owner)}" required><label>Telefon</label><input name="phone" type="tel" value="${esc(v.phone)}" required>
+  <label>Adres</label><input name="address" value="${esc(v.address)}"><label>Model</label><select name="model" ${edit?'disabled':''} required>${Object.keys(MODELS).map(m=>`<option ${m===v.model?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <label>Seri no</label><input name="serial" value="${esc(v.serial)}"><label>Kurulum tarihi</label><input name="install" type="date" value="${esc(v.install)}" ${edit?'disabled':''} required>
+  <label>Garanti (ay)</label><input name="warranty" type="number" value="${esc(v.warranty)}" min="0">
+  <p id="derr" class="small" style="color:var(--bad)"></p><button class="btn full">Kaydet</button></form>`);
+  bg.querySelector('#df').onsubmit = async e => {
+    e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
+    if(S.devices.some(x => x.no === f.no && (!edit || x.id !== d.id))){ bg.querySelector('#derr').textContent='Bu cihaz no zaten kayıtlı.'; return; }
+    let nd;
+    if(edit){ nd = d; Object.assign(nd, {no:f.no, owner:f.owner, phone:f.phone, address:f.address, serial:f.serial, warranty:+f.warranty||0}); }
+    else { nd = {id:token(), no:f.no, owner:f.owner, phone:f.phone, address:f.address, model:f.model, serial:f.serial, install:f.install, warranty:+f.warranty||0,
+      filters:mkFilters(f.model, f.install), history:[{date:f.install,title:'Kurulum',items:['Cihaz kuruldu'],tech:''}]}; hydrate(nd); }
+    if(await saveDevice(nd)){ bg.remove(); sel = nd.id; tab = 'cihaz'; panel(); toast(edit?'Güncellendi':'Cihaz kaydedildi'); }
+  };
+}
+
+function pDetay(pv){
+  const d = dev(sel), url = link(d), n = nextMaint(d), [c,t] = state(n.left);
+  const reqs = S.requests.filter(r=>r.device===d.id);
+  pv.innerHTML = `<p style="margin:14px 0 0"><a href="#panel" id="back">← Cihazlar</a></p>
+  <div class="card"><div class="row between"><div><h2>${esc(d.owner)}</h2><div class="small mute">${esc(d.no)} · ${esc(d.model)}</div></div><span class="chip ${c}">${t}</span></div>
+    <p class="small" style="margin:10px 0 0">${esc(d.phone)}<br>${esc(d.address||'')}<br>Seri no ${esc(d.serial||'—')} · Kurulum ${fmt(d.install)}</p>
+    <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" id="maint">Bakım / işlem kaydet</button><button class="btn sec" id="edit">Düzenle</button></div>
+    <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Müşteri ekranını aç</a></div></div>
+  <div class="card"><h2>QR etiket adresi</h2><p class="small mute">Etiketteki QR kod bu adresi açar. Adres cihaza özeldir, başkası tahmin edemez.</p>
+    <div class="code">${esc(url)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn sec sm" id="cp">Adresi kopyala</button></div></div>
+  <div class="card"><h2>Filtreler</h2>${d.filters.map(f=>{const i=filterInfo(f),[fc]=state(i.left);return `<div class="flt"><div class="row between"><span style="font-size:14px">${esc(f.n)}</span><span class="small" style="color:var(--${fc})">${i.left<0?Math.abs(i.left)+' g gecikti':i.left+' gün'}</span></div><div class="bar"><i style="width:${i.left<0?100:i.pct}%;background:var(--${fc})"></i></div></div>`}).join('')}</div>
+  ${reqs.length?`<div class="card"><h2>Servis talepleri</h2>${reqs.map(r=>`<div class="li" style="cursor:default"><div><b>${esc(r.reason)}</b><div class="small mute">${esc(r.id)} · ${fmt(r.date)}</div></div><span class="chip ${(STATUS[r.status]||STATUS.yeni)[1]}">${(STATUS[r.status]||STATUS.yeni)[0]}</span></div>`).join('')}</div>`:''}
+  <div class="card"><h2>Geçmiş</h2><div class="tl">${d.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<div class="tli"><div class="row between"><b>${esc(h.title)}</b><span class="small mute">${fmt(h.date)}</span></div><div class="small mute">${(h.items||[]).map(esc).join(' · ')}</div></div>`).join('')}</div></div>`;
+  pv.querySelector('#back').onclick = e => { e.preventDefault(); sel=null; panel(); };
+  pv.querySelector('#cp').onclick = () => copy(url);
+  pv.querySelector('#maint').onclick = () => maintForm(d);
+  pv.querySelector('#edit').onclick = () => deviceForm(d);
+}
+
+function maintForm(d){
+  const OPS = ['Sızıntı kontrolü','Tank basıncı kontrolü','Sanitasyon / dezenfeksiyon','Musluk kontrolü'];
+  const bg = sheet(`<div class="row between"><h2>İşlem kaydet</h2><button class="btn sec sm" data-close>Kapat</button></div>
+  <form id="mf"><label>İşlem türü</label><select name="title"><option>Periyodik bakım</option><option>Arıza servisi</option><option>Kontrol ziyareti</option></select>
+  <label>Tarih</label><input type="date" name="date" value="${iso(Date.now())}" required>
+  <label>Değişen filtreler</label>${d.filters.map(f=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="f" value="${f.k}" ${filterInfo(f).left<=30?'checked':''}>${esc(f.n)}</label>`).join('')}
+  <label>Yapılan kontroller</label>${OPS.map(o=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="o" value="${esc(o)}">${esc(o)}</label>`).join('')}
+  <label>TDS ölçümü (ppm)</label><input name="tds" type="number" min="0" placeholder="Örn. 15">
+  <label>Diğer / not</label><input name="note" placeholder="Örn. solenoid valf değişti">
+  <label>Teknisyen</label><input name="tech">
+  <label>Bağlı servis talebi</label><select name="req"><option value="">Yok</option>${S.requests.filter(r=>r.device===d.id&&r.status!=='tamam'&&r.status!=='iptal').map(r=>`<option value="${esc(r.id)}">${esc(r.id)} · ${esc(r.reason)} (tamamlandı yap)</option>`).join('')}</select>
+  <button class="btn full" style="margin-top:16px">Kaydet</button></form>`);
+  bg.querySelector('#mf').onsubmit = async e => {
+    e.preventDefault(); const fd = new FormData(e.target), date = fd.get('date'), fs = fd.getAll('f'), items = [];
+    if(fs.length){ d.filters.forEach(f=>{ if(fs.includes(f.k)) f.last=date; }); items.push(d.filters.filter(f=>fs.includes(f.k)).map(f=>f.n).join(', ')+' değişti'); }
+    items.push(...fd.getAll('o')); if(fd.get('tds')) items.push('TDS: '+fd.get('tds')+' ppm'); if(fd.get('note')) items.push(fd.get('note'));
+    d.history.push({date, title:fd.get('title'), items: items.length?items:['Kontrol yapıldı'], tech:fd.get('tech')});
+    const r = S.requests.find(x=>x.id===fd.get('req')); if(r) r.status='tamam';
+    const ok = await saveDevice(d) && (!r || await saveReq(r));
+    if(ok){ bg.remove(); panel(); toast('İşlem kaydedildi'); }
+  };
+}
+
+function pTalep(pv){
+  const list = S.requests.slice().sort((a,b)=>(a.status==='tamam')-(b.status==='tamam') || String(a.date).localeCompare(String(b.date)));
+  pv.innerHTML = `<div class="card">${list.map(r=>{const d=dev(r.device)||{owner:'(silinmiş kayıt)',no:'?'};const st=STATUS[r.status]||STATUS.yeni;return `<div style="padding:12px 0;border-bottom:1px solid var(--line)">
+    <div class="row between"><b>${esc(r.reason)}</b><span class="chip ${st[1]}">${st[0]}</span></div>
+    <div class="small mute">${esc(r.id)} · ${esc(d.owner)} · ${esc(d.no)}</div>
+    <div class="small">İstenen: ${fmt(r.date)}, ${esc(r.slot)} · ${esc(r.phone)}</div>${r.note?`<div class="small mute">“${esc(r.note)}”</div>`:''}
+    <div class="row" style="margin-top:8px"><select data-s="${esc(r.id)}" style="flex:1;padding:8px">${Object.entries(STATUS).map(([k,[n]])=>`<option value="${k}" ${k===r.status?'selected':''}>${n}</option>`).join('')}</select>
+    <a class="btn sec sm" href="${esc(waLink(toWa(r.phone),`Merhaba, ${r.id} numaralı servis talebiniz için yazıyoruz.`))}">WhatsApp</a>
+    <button class="btn sm" data-go="${esc(r.device)}">Cihaz</button></div></div>`}).join('')||'<p class="mute">Henüz talep yok.</p>'}</div>`;
+  pv.querySelectorAll('[data-s]').forEach(s => s.onchange = async () => { const r=S.requests.find(r=>r.id===s.dataset.s); r.status=s.value; if(await saveReq(r)) toast('Durum güncellendi'); });
+  pv.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if(dev(b.dataset.go)){ tab='cihaz'; sel=b.dataset.go; panel(); } });
+}
+
+function pAyar(pv){
+  const s = S.settings;
+  pv.innerHTML = `<div class="card"><form id="sf"><label>Firma adı (müşteri ekranında görünür)</label><input name="firm" value="${esc(s.firm)}">
+  <label>Servis telefonu</label><input name="phone" value="${esc(s.phone)}">
+  <label>Adres</label><input name="address" value="${esc(s.address||'')}">
+  <label>WhatsApp numarası (ülke koduyla, örn. 905321234567)</label><input name="wa" value="${esc(s.wa)}">
+  <button class="btn full" style="margin-top:14px">Kaydet</button></form></div>
+  <div class="card"><h2>Filtre değişim süreleri (ay)</h2><p class="small mute">Herbaqua ürün sayfalarında değişim süresi yazmıyor; sektörde yaygın süreler girildi. Kendi sürelerinizle değiştirin, tüm cihazlar buna göre hesaplanır.</p>
+  <form id="lf">${Object.entries(FT).map(([k,[n,m]])=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="font-size:14px">${esc(n)}</span><input name="${k}" type="number" min="1" style="width:80px" value="${esc(s.life[k]??m)}"></div>`).join('')}
+  <button class="btn full" style="margin-top:12px">Süreleri kaydet</button></form></div>`;
+  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life}), 'Ayarlar kaydedildi'); };
+  pv.querySelector('#lf').onsubmit = async e => { e.preventDefault(); for(const [k,v] of new FormData(e.target)) { if(+v>0) S.settings.life[k]=+v; } if(await saveSettings()) toast('Süreler kaydedildi'); };
+}
+
+window.printList = printList;
+route();
+</script>
+</body>
+</html>
