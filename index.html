@@ -68,7 +68,7 @@ const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(
 
 /* ---------- Sabitler ---------- */
 const DAY = 864e5;
-const ZS = '<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#fff"/><text x="22" y="30" text-anchor="middle" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="700" font-size="20" fill="#000">ZS</text></svg>';
+const ZS = '<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#fff"/><text x="22" y="33" text-anchor="middle" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="700" font-size="30" letter-spacing="-1" fill="#000">ZS</text></svg>';
 const FT0 = {
   sed:['Sediment filtre (PPS 5 mikron)',6], gac:['Granül aktif karbon (GAC)',6], cto:['Blok karbon (CTO)',6],
   mem:['Membran filtre (Vontron NSF)',12], ph:['pH alkali mineral filtre',12], b12:['B12 filtre',12],
@@ -90,6 +90,8 @@ const MODELS = {...MODELS0};
 function applyCustom(){
   Object.keys(FT).forEach(k=>{ if(!(k in FT0)) delete FT[k]; });
   Object.keys(MODELS).forEach(k=>{ if(!(k in MODELS0)) delete MODELS[k]; });
+  Object.keys(MODELS0).forEach(k=>{ MODELS[k]=MODELS0[k]; });
+  (S.settings.hm||[]).forEach(k=>{ delete MODELS[k]; });
   Object.entries(S.settings.cf||{}).forEach(([k,v])=>{ FT[k]=[v.n, +v.m||12]; });
   Object.entries(S.settings.cm||{}).forEach(([n,a])=>{ MODELS[n]=a; });
 }
@@ -130,7 +132,7 @@ async function run(promise, okMsg){
 }
 const saveDevice = d => run(setDoc(doc(db,'devices',d.id), devPayload(d)));
 const saveReq = r => run(setDoc(doc(db,'requests',r.id), reqPayload(r)));
-const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}}));
+const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[]}));
 
 function startSync(){
   stopSync();
@@ -300,7 +302,7 @@ let tab = 'ozet', sel = null, q = '', fl = 'hepsi', rt = 'acik';
 function panel(){
   if(!user) return loginView();
   if(!S.ready){ app.innerHTML = '<div class="wrap"><p class="mute">Veriler yükleniyor…</p></div>'; return; }
-  const tabs = [['ozet','Özet'],['cihaz','Cihazlar'],['talep','Talepler'],['ayar','Ayarlar']];
+  const tabs = [['ozet','Özet'],['cihaz','Müşteriler'],['talep','Talepler'],['ayar','Ayarlar']];
   const nw = S.requests.filter(r=>r.status==='yeni').length;
   app.innerHTML = `<div class="top"><div class="in"><div class="row">${(sel||tab!=='ozet')?'<button id="bk" class="btn sec sm" aria-label="Geri">←</button>':''}<div class="logo">${ZS}${esc(S.settings.firm)} <span>Panel</span></div></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
   <div class="wrap"><div class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}${k==='talep'&&nw?' ('+nw+')':''}</button>`).join('')}</div><div id="pv"></div></div>`;
@@ -319,18 +321,37 @@ function pOzet(pv){
   const todayN = S.devices.filter(d=>d.added===iso(Date.now())).length;
   const show = [...late,...soon];
   pv.innerHTML = `<div class="stats">
-    <div class="stat"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
-    <div class="stat"><span class="small mute">Bugün eklenen</span><b>${todayN}</b></div>
-    <div class="stat"><span class="small mute">Yeni servis talebi</span><b style="color:var(--bad)">${nw}</b></div>
-    <div class="stat"><span class="small mute">Planlı servis</span><b style="color:var(--brand)">${pl}</b></div>
-    <div class="stat"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
-    <div class="stat"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
+    <div class="stat" data-k="total" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 12%, var(--card));border-color:color-mix(in srgb, var(--brand) 40%, transparent)"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
+    <div class="stat" data-k="today" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 16%, var(--card));border-color:color-mix(in srgb, var(--brand) 45%, transparent)"><span class="small mute">Bugün eklenen</span><b>${todayN}</b></div>
+    <div class="stat" data-k="nw" style="cursor:pointer;background:color-mix(in srgb, var(--bad) 16%, var(--card));border-color:color-mix(in srgb, var(--bad) 45%, transparent)"><span class="small mute">Yeni servis talebi</span><b style="color:var(--bad)">${nw}</b></div>
+    <div class="stat" data-k="pl" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 16%, var(--card));border-color:color-mix(in srgb, var(--brand) 45%, transparent)"><span class="small mute">Planlı servis</span><b style="color:var(--brand)">${pl}</b></div>
+    <div class="stat" data-k="late" style="cursor:pointer;background:color-mix(in srgb, var(--bad) 16%, var(--card));border-color:color-mix(in srgb, var(--bad) 45%, transparent)"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
+    <div class="stat" data-k="soon" style="cursor:pointer;background:color-mix(in srgb, var(--warn) 16%, var(--card));border-color:color-mix(in srgb, var(--warn) 45%, transparent)"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
   <div class="card"><div class="row between"><h2>Aranacak müşteriler</h2><button class="btn sec sm" id="prt">🖨 Liste çıktısı (A4)</button></div><p class="small mute">Bakımı gelen veya geçen cihazlar (pasif kayıtlar dahil değil). WhatsApp ile tek dokunuşla hatırlatma gönderin.</p>
     ${show.slice(0,60).map(({d,n})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(n.f.n)} · ${n.left<0?Math.abs(n.left)+' gün gecikti':n.left+' gün kaldı'}</div></div>
       <a class="btn sm" href="${esc(waLink(toWa(d.phone),`Merhaba ${d.owner}, ${S.settings.firm} olarak yazıyoruz. ${d.model} cihazınızın filtre bakım zamanı ${n.left<0?'geçti':'yaklaştı'}. Size uygun bir gün belirleyelim mi?`))}">Hatırlat</a></div>`).join('') || '<p class="mute">Bekleyen bakım yok.</p>'}
     ${show.length>60?`<p class="small mute" style="margin-bottom:0">İlk 60 müşteri gösteriliyor. Tamamı için A4 çıktısını kullanın.</p>`:''}
   </div>`;
   pv.querySelector('#prt').onclick = () => printList();
+  pv.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ozetSheet(b.dataset.k));
+}
+
+function ozetSheet(k){
+  const mkDev = d => ({t:d.owner||'-', s:`${d.no||''} · ${d.model||''}`, go:()=>{ tab='cihaz'; sel=d.id; }});
+  const mkReq = r => { const dv = S.devices.find(x=>x.id===r.device); return {t:dv?(dv.owner||'-'):(r.device||'-'), s:`${r.reason||''} · ${r.date||''} ${r.slot||''}`, go:()=>{ tab='talep'; }}; };
+  const mkDue = x => ({t:x.d.owner||'-', s:`${x.d.no||''} · ${x.n.f.n} · ${x.n.left<0?Math.abs(x.n.left)+' gün gecikti':x.n.left+' gün kaldı'}`, go:()=>{ tab='cihaz'; sel=x.d.id; }});
+  const act = S.devices.filter(d=>!d.passive).map(d=>({d,n:nextMaint(d)})).sort((a,b)=>a.n.left-b.n.left);
+  const map = {
+    total:['Tüm cihazlar', S.devices.map(mkDev)],
+    today:['Bugün eklenen', S.devices.filter(d=>d.added===iso(Date.now())).map(mkDev)],
+    nw:['Yeni servis talepleri', S.requests.filter(r=>r.status==='yeni').map(mkReq)],
+    pl:['Planlı servisler', S.requests.filter(r=>r.status==='plan').map(mkReq)],
+    late:['Bakımı gecikmiş', act.filter(x=>x.n.left<0).map(mkDue)],
+    soon:['30 gün içinde bakım', act.filter(x=>x.n.left>=0&&x.n.left<=30).map(mkDue)]
+  };
+  const [title, items] = map[k];
+  const bg = sheet(`<h2>${title} (${items.length})</h2><div style="max-height:60vh;overflow:auto">${items.map((it,i)=>`<div class="li" data-i="${i}" style="cursor:pointer"><div><b>${esc(it.t)}</b><div class="small mute">${esc(it.s)}</div></div></div>`).join('')||'<p class="mute">Kayıt yok.</p>'}</div><button class="btn sec full" data-close style="margin-top:12px">Kapat</button>`);
+  bg.querySelectorAll('[data-i]').forEach(el => el.onclick = () => { bg.remove(); items[+el.dataset.i].go(); panel(); });
 }
 
 function printList(days){
@@ -590,14 +611,15 @@ function importForm(){
 
 function customHtml(){
   const cf = S.settings.cf||{}, cm = S.settings.cm||{};
-  return `<div class="card"><h2>Yeni filtre türü</h2><p class="small mute">Listede olmayan bir filtre için ad ve değişim süresi girin. Sonra bir modele ekleyebilirsiniz.</p>
+  return `<div class="card"><h2>Cihaz modelleri</h2><p class="small mute">Tüm modeller. Silinen Herbaqua modelleri listeye geri gelmez, istediğinde yeniden eklenebilir.</p>${Object.keys(MODELS).map(n=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span class="small">${esc(n)} · ${MODELS[n].length} filtre</span><button class="btn red sm" data-dcm="${esc(n)}">Sil</button></div>`).join('')}</div>
+  <div class="card"><h2>Yeni filtre türü</h2><p class="small mute">Listede olmayan bir filtre için ad ve değişim süresi girin. Sonra bir modele ekleyebilirsiniz.</p>
   <form id="cff"><label>Filtre adı</label><input name="n" required maxlength="60"><label>Değişim süresi (ay)</label><input name="m" type="number" min="1" value="12" required><button class="btn full" style="margin-top:12px">Filtre türünü ekle</button></form>
   ${Object.entries(cf).map(([k,v])=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span class="small">${esc(v.n)} · ${esc(v.m)} ay</span><button class="btn red sm" data-dcf="${esc(k)}">Sil</button></div>`).join('')}</div>
   <div class="card"><h2>Yeni cihaz modeli</h2><p class="small mute">Model adını yazın, içindeki filtreleri sırayla işaretleyin.</p>
   <form id="cmf"><label>Model adı</label><input name="n" required maxlength="60">
   <label>Filtreler</label>${Object.entries(FT).map(([k,[n]])=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="f" value="${esc(k)}">${esc(n)}</label>`).join('')}
   <button class="btn full" style="margin-top:12px">Modeli ekle</button></form>
-  ${Object.keys(cm).map(n=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span class="small">${esc(n)} · ${cm[n].length} filtre</span><button class="btn red sm" data-dcm="${esc(n)}">Sil</button></div>`).join('')}</div>`;
+  </div>`;
 }
 function customBind(pv){
   const save = async msg => { if(await saveSettings()){ toast(msg); pAyar(pv); } };
@@ -612,7 +634,9 @@ function customBind(pv){
     const cf = {...S.settings.cf}; delete cf[k]; S.settings.cf = cf; delete S.settings.life[k]; applyCustom(); save('Filtre türü silindi'); });
   pv.querySelectorAll('[data-dcm]').forEach(b => b.onclick = () => { const n = b.dataset.dcm;
     if(S.devices.some(d=>d.model===n)) return toast('Bu modelde kayıtlı cihaz var, silinemez');
-    const cm = {...S.settings.cm}; delete cm[n]; S.settings.cm = cm; applyCustom(); save('Model silindi'); });
+    if(MODELS0[n]) S.settings.hm = [...new Set([...(S.settings.hm||[]), n])];
+    else { const cm = {...S.settings.cm}; delete cm[n]; S.settings.cm = cm; }
+    applyCustom(); save('Model silindi'); });
 }
 function pAyar(pv){
   const s = S.settings;
@@ -625,7 +649,7 @@ function pAyar(pv){
   <form id="lf">${Object.entries(FT).map(([k,[n,m]])=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="font-size:14px">${esc(n)}</span><input name="${k}" type="number" min="1" style="width:80px" value="${esc(s.life[k]??m)}"></div>`).join('')}
   <button class="btn full" style="margin-top:12px">Süreleri kaydet</button></form></div>
   ${customHtml()}`;
-  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}}), 'Ayarlar kaydedildi'); };
+  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[]}), 'Ayarlar kaydedildi'); };
   pv.querySelector('#lf').onsubmit = async e => { e.preventDefault(); for(const [k,v] of new FormData(e.target)) { if(+v>0) S.settings.life[k]=+v; } if(await saveSettings()) toast('Süreler kaydedildi'); };
   customBind(pv);
 }
