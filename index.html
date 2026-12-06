@@ -122,7 +122,7 @@ let user = null, authReady = false, unsubs = [];
 function applySettings(x){ S.settings = {...DEFAULT_SETTINGS, ...(x||{}), life:{...((x&&x.life)||{})}, cf:{...((x&&x.cf)||{})}, cm:{...((x&&x.cm)||{})}}; applyCustom(); }
 function fromDoc(id, x){ const d = {id, ...x, filters:(x.filters||[]).map(f=>({k:f.k,last:f.last,m:f.m})), history:x.history||[]}; hydrate(d); return d; }
 const devPayload = d => ({no:d.no||'', owner:d.owner||'', phone:d.phone||'', address:d.address||'', model:d.model, serial:d.serial||'', install:d.install, warranty:+d.warranty||0,
-  added:d.added||'', passive:!!d.passive, xw:d.xw||null,
+  added:d.added||'', passive:!!d.passive, xw:d.xw||null, duyAck:d.duyAck??null, okutma:d.okutma||[],
   filters:d.filters.map(f=>f.m?{k:f.k,last:f.last,m:+f.m}:{k:f.k,last:f.last}), history:d.history.map(h=>({date:h.date,title:h.title,items:h.items||[],tech:h.tech||''}))});
 const reqPayload = r => ({device:r.device, reason:r.reason, date:r.date, slot:r.slot, phone:r.phone, note:r.note||'', status:r.status, created:r.created});
 
@@ -132,7 +132,7 @@ async function run(promise, okMsg){
 }
 const saveDevice = d => run(setDoc(doc(db,'devices',d.id), devPayload(d)));
 const saveReq = r => run(setDoc(doc(db,'requests',r.id), reqPayload(r)));
-const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[]}));
+const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[], duy:S.settings.duy||{}}));
 
 function startSync(){
   stopSync();
@@ -227,18 +227,26 @@ async function customerRoute(id){
     const [ds, ss] = await Promise.all([getDoc(doc(db,'devices',id)), getDoc(doc(db,'settings','main')).catch(()=>null)]);
     if(ss && ss.exists()) applySettings(ss.data());
     if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
-    customer(fromDoc(ds.id, ds.data()));
+    const dv = fromDoc(ds.id, ds.data()); customer(dv); bindAck(dv); logScan(dv);
   } catch(e){
     app.innerHTML = `<div class="wrap"><div class="card"><h2>Sayfa açılamadı</h2><p class="mute small">İnternet bağlantınızı kontrol edip tekrar deneyin. (${esc(e.code||e.message)})</p></div></div>`;
   }
 }
+
+async function bindAck(d){ const b = document.getElementById('okd'); if(!b) return;
+  b.onclick = async () => { const id = S.settings.duy.id||1; try { await setDoc(doc(db,'devices',d.id), {duyAck:id}, {merge:true}); d.duyAck = id; customer(d); bindAck(d); } catch(e){ toast('Kaydedilemedi'); } }; }
+async function logScan(d){ if(user) return; try { const ua = navigator.userAgent||'';
+  const os = /iPhone|iPad|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':'Diğer';
+  const br = /Edg/.test(ua)?'Edge':/FxiOS/.test(ua)?'Firefox':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Diğer';
+  const list = [...(d.okutma||[]), {t:new Date().toISOString(), os, br}].slice(-30);
+  d.okutma = list; await setDoc(doc(db,'devices',d.id), {okutma:list}, {merge:true}); } catch(e){} }
 
 function customer(d){
   const n = nextMaint(d), [c,t] = state(n.left), s = S.settings;
   const wEnd = addMonths(d.install, d.warranty), wLeft = daysTo(wEnd);
   const xw = d.xw && d.xw.months ? {end:addMonths(d.xw.start, +d.xw.months)} : null;
   app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(s.firm)}</div></div></div>
-  <div class="wrap">
+  <div class="wrap">${s.duy&&s.duy.on&&s.duy.t?`<div class="card" style="border-color:var(--warn)"><h2>Duyuru</h2><p style="white-space:pre-wrap">${esc(s.duy.t)}</p>${d.duyAck===(s.duy.id||1)?'<p class="small mute">Okudunuz, teşekkürler.</p>':'<button id="okd" class="btn full" style="margin-top:8px">Okudum</button>'}</div>`:''}
     <div class="small mute">Hoş geldiniz</div><h1 style="font-size:22px">${esc(d.owner)}</h1>
     <div class="small mute">${esc(d.model)} · Seri no ${esc(d.serial||'—')}</div>
 
@@ -440,6 +448,7 @@ function pDetay(pv){
     <div class="row" style="margin-top:10px"><button class="btn sec sm" id="cp">Adresi kopyala</button></div></div>
   <div class="card"><h2>Filtreler</h2>${d.filters.map(f=>{const i=filterInfo(f),[fc]=state(i.left);return `<div class="flt"><div class="row between"><span style="font-size:14px">${esc(f.n)} <span class="mute small">(${f.l} ay${f.m?', özel':''})</span></span><span class="small" style="color:var(--${fc})">${i.left<0?Math.abs(i.left)+' g gecikti':i.left+' gün'}</span></div><div class="bar"><i style="width:${i.left<0?100:i.pct}%;background:var(--${fc})"></i></div></div>`}).join('')}</div>
   ${reqs.length?`<div class="card"><h2>Servis talepleri</h2>${reqs.map(r=>`<div class="li" style="cursor:default"><div><b>${esc(r.reason)}</b><div class="small mute">${esc(r.id)} · ${fdt(r.created||r.date)}</div></div><span class="chip ${(STATUS[r.status]||STATUS.yeni)[1]}">${(STATUS[r.status]||STATUS.yeni)[0]}</span></div>`).join('')}</div>`:''}
+  <div class="card"><h2>Okutmalar ve duyuru</h2><p class="small mute">Duyuru: ${S.settings.duy&&S.settings.duy.on&&d.duyAck===(S.settings.duy.id||1)?'okudu':'okumadı'}</p>${(d.okutma||[]).slice().reverse().slice(0,20).map(x=>`<div class="li" style="cursor:default"><div><b>${esc(fdt(x.t))}</b><div class="small mute">${esc(x.os)} · ${esc(x.br)}</div></div></div>`).join('')||'<p class="mute small">Henüz okutma yok.</p>'}</div>
   <div class="card"><h2>Geçmiş</h2><div class="tl">${d.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<div class="tli"><div class="row between"><b>${esc(h.title)}</b><span class="small mute">${fmt(h.date)}</span></div><div class="small mute">${(h.items||[]).map(esc).join(' · ')}</div></div>`).join('')}</div></div>
   <button class="btn red full" id="del" style="margin-top:16px">Kaydı sil</button>`;
   pv.querySelector('#back').onclick = e => { e.preventDefault(); sel=null; panel(); };
@@ -648,8 +657,13 @@ function pAyar(pv){
   <div class="card"><h2>Filtre değişim süreleri (ay)</h2><p class="small mute">Genel süreler. Tek bir müşteri için istisna gerekirse bakım girerken o seferlik değiştirin.</p>
   <form id="lf">${Object.entries(FT).map(([k,[n,m]])=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="font-size:14px">${esc(n)}</span><input name="${k}" type="number" min="1" style="width:80px" value="${esc(s.life[k]??m)}"></div>`).join('')}
   <button class="btn full" style="margin-top:12px">Süreleri kaydet</button></form></div>
+  <div class="card"><h2>Müşteri duyurusu</h2><p class="small mute">Yazdığınız metin, QR kodunu okutan tüm müşterilerin ekranında en üstte görünür.</p>
+  <form id="duyf"><textarea name="t" rows="4" maxlength="500" style="width:100%">${esc((s.duy&&s.duy.t)||'')}</textarea>
+  <label class="chk" style="font-weight:400"><input type="checkbox" name="on" ${s.duy&&s.duy.on?'checked':''}>Duyuruyu yayınla</label>
+  <button class="btn full" style="margin-top:12px">Duyuruyu kaydet</button></form></div>
   ${customHtml()}`;
-  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[]}), 'Ayarlar kaydedildi'); };
+  pv.querySelector('#duyf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target); S.settings.duy = {t:String(f.get('t')||'').trim(), on:f.get('on')==='on', id:Date.now()}; if(await saveSettings()) toast('Duyuru kaydedildi'); };
+  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[], duy:S.settings.duy||{}}), 'Ayarlar kaydedildi'); };
   pv.querySelector('#lf').onsubmit = async e => { e.preventDefault(); for(const [k,v] of new FormData(e.target)) { if(+v>0) S.settings.life[k]=+v; } if(await saveSettings()) toast('Süreler kaydedildi'); };
   customBind(pv);
 }
