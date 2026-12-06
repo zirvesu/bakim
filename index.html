@@ -328,6 +328,7 @@ function pOzet(pv){
   const nw = S.requests.filter(r=>r.status==='yeni').length, pl = S.requests.filter(r=>r.status==='plan').length;
   const todayN = S.devices.filter(d=>d.added===iso(Date.now())).length;
   const show = [...late,...soon];
+  const scans = S.devices.flatMap(d=>(d.okutma||[]).map(x=>({d,x}))).sort((a,b)=>String(b.x.t).localeCompare(String(a.x.t))).slice(0,15);
   pv.innerHTML = `<div class="stats">
     <div class="stat" data-k="total" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 12%, var(--card));border-color:color-mix(in srgb, var(--brand) 40%, transparent)"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
     <div class="stat" data-k="today" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 16%, var(--card));border-color:color-mix(in srgb, var(--brand) 45%, transparent)"><span class="small mute">Bugün eklenen</span><b>${todayN}</b></div>
@@ -335,6 +336,7 @@ function pOzet(pv){
     <div class="stat" data-k="pl" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 16%, var(--card));border-color:color-mix(in srgb, var(--brand) 45%, transparent)"><span class="small mute">Planlı servis</span><b style="color:var(--brand)">${pl}</b></div>
     <div class="stat" data-k="late" style="cursor:pointer;background:color-mix(in srgb, var(--bad) 16%, var(--card));border-color:color-mix(in srgb, var(--bad) 45%, transparent)"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
     <div class="stat" data-k="soon" style="cursor:pointer;background:color-mix(in srgb, var(--warn) 16%, var(--card));border-color:color-mix(in srgb, var(--warn) 45%, transparent)"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
+  <div class="card"><h2>Son okutmalar</h2><p class="small mute">QR kodu okutulan son 15 kayıt.</p>${scans.map(({d,x})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner||'-')}</b><div class="small mute">${esc(d.no||'')} · ${esc(x.os)} · ${esc(x.br)}</div></div><span class="small mute">${esc(fdt(x.t))}</span></div>`).join('')||'<p class="mute">Henüz okutma yok.</p>'}</div>
   <div class="card"><div class="row between"><h2>Aranacak müşteriler</h2><button class="btn sec sm" id="prt">🖨 Liste çıktısı (A4)</button></div><p class="small mute">Bakımı gelen veya geçen cihazlar (pasif kayıtlar dahil değil). WhatsApp ile tek dokunuşla hatırlatma gönderin.</p>
     ${show.slice(0,60).map(({d,n})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(n.f.n)} · ${n.left<0?Math.abs(n.left)+' gün gecikti':n.left+' gün kaldı'}</div></div>
       <a class="btn sm" href="${esc(waLink(toWa(d.phone),`Merhaba ${d.owner}, ${S.settings.firm} olarak yazıyoruz. ${d.model} cihazınızın filtre bakım zamanı ${n.left<0?'geçti':'yaklaştı'}. Size uygun bir gün belirleyelim mi?`))}">Hatırlat</a></div>`).join('') || '<p class="mute">Bekleyen bakım yok.</p>'}
