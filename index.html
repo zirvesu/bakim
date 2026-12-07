@@ -38,7 +38,27 @@ input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12p
 #pv-print th{background:#e8e8e8}#pv-print thead{display:table-header-group}#pv-print tr{page-break-inside:avoid}
 #pv-print .late{font-weight:700}#pv-print .ptool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ccc}
 #pv-print .ptool select{width:auto;background:#fff;color:#000}
-@page{size:A4;margin:10mm}
+#pv-print tbody{counter-reset:rn}#pv-print tbody tr:not(.off){counter-increment:rn}#pv-print td.rn:before{content:counter(rn)}#pv-print tr.off td.rn:before{content:""}
+#pv-print tr.off{opacity:.35}#pv-print td input[type=checkbox]{width:20px;height:20px}
+#pv-print .qrl{box-sizing:border-box;background:#fff;color:#000;border:1px dashed #999;margin:8px auto;overflow:hidden;display:flex;align-items:center;gap:1.5mm;padding:1.5mm}
+#pv-print .qh{width:50mm;height:30mm;flex-direction:row}
+#pv-print .qv{width:30mm;height:50mm;flex-direction:column;justify-content:center;text-align:center}
+#pv-print .qrb{width:25mm;flex:0 0 auto}
+#pv-print .qrx{display:flex;flex-direction:column;min-width:0;line-height:1.2;font-size:6.5pt}
+#pv-print .qrx b{font-size:8pt;word-break:break-word}
+.b-late{background:rgba(194,59,49,.15)!important;box-shadow:inset 4px 0 0 #c23b31}
+.b-due{background:rgba(230,126,34,.17)!important;box-shadow:inset 4px 0 0 #e67e22}
+.b-soon{background:rgba(241,196,15,.20)!important;box-shadow:inset 4px 0 0 #d4ac0d}
+.b-ok{background:rgba(26,138,90,.10)!important;box-shadow:inset 4px 0 0 #1a8a5a}
+.b-pas{opacity:.65;box-shadow:inset 4px 0 0 #94a8b6}
+.li[class*="b-"]{padding-left:14px;padding-right:10px}
+#pv-print tr.b-late,#pv-print tr.b-due,#pv-print tr.b-soon,#pv-print tr.b-ok,#pv-print tr.b-pas{box-shadow:none}
+#pv-print .mk,#pv-print .lgp{display:none}
+@media print{#pv-print{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#pv-print tr.b-late{background:#c8c8c8!important;font-weight:700}#pv-print tr.b-due{background:#e8e8e8!important;font-weight:700}
+#pv-print tr.b-soon,#pv-print tr.b-ok{background:#fff!important}#pv-print tr.b-pas{opacity:1;color:#555}
+#pv-print .mk{display:inline}#pv-print .lgp{display:inline}#pv-print .lgs{display:none}}
+@media print{#pv-print tr.off{display:none}#pv-print .qrl{border:0;margin:0;page-break-after:always;break-after:page}#pv-print .qrl:last-child{page-break-after:auto;break-after:auto}}
 @media print{body>*:not(#pv-print){display:none!important}#pv-print{position:static;overflow:visible;padding:0}#pv-print .noprint{display:none!important}}
 </style>
 </head>
@@ -48,7 +68,7 @@ input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12p
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot, writeBatch, query, orderBy, limit, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDxjAIL46t3EOSX0NUY_r6qr9kvbIEXMm8",
@@ -107,7 +127,7 @@ function hydrate(d){ d.filters.forEach(f => {
 
 /* ---------- Durum ---------- */
 const DEFAULT_SETTINGS = {firm:'ZİRVE SU ARITMA', phone:'0542 219 10 53', wa:'905422191053', address:'Kurtuluş Mah. Atatürk Bulvarı No: 31/B, Nazilli / Aydın', life:{}, cf:{}, cm:{}};
-let S = {settings:{...DEFAULT_SETTINGS}, devices:[], requests:[], ready:false};
+let S = {settings:{...DEFAULT_SETTINGS}, devices:[], requests:[], scans:[], ann:[], reads:[], ready:false};
 let user = null, authReady = false, unsubs = [];
 
 function applySettings(x){ S.settings = {...DEFAULT_SETTINGS, ...(x||{}), life:{...((x&&x.life)||{})}, cf:{...((x&&x.cf)||{})}, cm:{...((x&&x.cm)||{})}}; applyCustom(); }
@@ -130,9 +150,12 @@ function startSync(){
   const err = e => toast('Bağlantı hatası: ' + (e.code || e.message));
   unsubs.push(onSnapshot(collection(db,'devices'), s => { S.devices = s.docs.map(x => fromDoc(x.id, x.data())); S.ready = true; refresh(); }, err));
   unsubs.push(onSnapshot(collection(db,'requests'), s => { S.requests = s.docs.map(x => ({id:x.id, ...x.data()})); refresh(); }, err));
+  unsubs.push(onSnapshot(query(collection(db,'scans'), orderBy('at','desc'), limit(15)), s => { S.scans = s.docs.map(x => ({id:x.id, ...x.data()})); refresh(); }, err));
+  unsubs.push(onSnapshot(collection(db,'announcements'), s => { S.ann = s.docs.map(x => ({id:x.id, ...x.data()})); refresh(); }, err));
+  unsubs.push(onSnapshot(collection(db,'reads'), s => { S.reads = s.docs.map(x => ({id:x.id, ...x.data()})); refresh(); }, err));
   unsubs.push(onSnapshot(doc(db,'settings','main'), s => { applySettings(s.exists() ? s.data() : null); refresh(); }, err));
 }
-function stopSync(){ unsubs.forEach(u => u()); unsubs = []; S.devices = []; S.requests = []; S.ready = false; }
+function stopSync(){ unsubs.forEach(u => u()); unsubs = []; S.devices = []; S.requests = []; S.scans = []; S.ann = []; S.reads = []; S.ready = false; }
 function refresh(){
   if(!user || location.hash !== '#panel') return;
   if(document.querySelector('.sheetbg')) return;
@@ -152,6 +175,8 @@ function nextMaint(d){
   return best || {due:new Date(), left:9999, pct:100, f:{n:'—'}};
 }
 function state(left){ return left < 0 ? ['bad','Bakım gecikti'] : left <= 30 ? ['warn','Bakım yaklaşıyor'] : ['ok','Her şey yolunda']; }
+const bucket = (d, left) => d.passive ? 'b-pas' : left<0 ? 'b-late' : left<=30 ? 'b-due' : left<=60 ? 'b-soon' : 'b-ok';
+const BMARK = {'b-late':'▲▲ ','b-due':'▲ ','b-soon':'△ ','b-ok':'','b-pas':''};
 const dev = id => S.devices.find(d => d.id === id);
 const link = d => location.origin + location.pathname + '#c-' + d.id;
 
@@ -212,19 +237,36 @@ function loginView(){
 }
 
 /* ---------- Müşteri ekranı ---------- */
+const osName = () => { const u = navigator.userAgent; return /android/i.test(u) ? 'Android' : /iPhone|iPad|iPod/i.test(u) ? 'iOS' : 'Diğer'; };
+const browserName = () => { const u = navigator.userAgent; return /Edg\//.test(u) ? 'Edge' : /OPR\/|Opera/.test(u) ? 'Opera' : /SamsungBrowser/.test(u) ? 'Samsung' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Chrome|CriOS/.test(u) ? 'Chrome' : /Safari/.test(u) ? 'Safari' : 'Diğer'; };
+function logScan(d){
+  if(user) return;
+  try { const k = 'sc-' + d.id, last = +sessionStorage.getItem(k) || 0; if(Date.now() - last < 30000) return; sessionStorage.setItem(k, Date.now()); } catch(e){}
+  setDoc(doc(db,'scans',token()), {device:d.id, no:d.no||'', owner:d.owner||'', at:new Date().toISOString(), os:osName(), br:browserName()}).catch(()=>{});
+}
+async function unreadAnn(id){
+  try {
+    const as = await getDocs(query(collection(db,'announcements'), orderBy('at','desc'), limit(30)));
+    const anns = as.docs.map(x => ({id:x.id, ...x.data()})).filter(a => !Array.isArray(a.to) || !a.to.length || a.to.includes(id)).slice(0,5);
+    const rs = await Promise.all(anns.map(a => getDoc(doc(db,'reads',a.id+'_'+id)).catch(()=>null)));
+    return anns.filter((a,i) => !(rs[i] && rs[i].exists()));
+  } catch(e){ return []; }
+}
 async function customerRoute(id){
   app.innerHTML = '<div class="wrap"><p class="mute">Yükleniyor…</p></div>';
   try {
     const [ds, ss] = await Promise.all([getDoc(doc(db,'devices',id)), getDoc(doc(db,'settings','main')).catch(()=>null)]);
     if(ss && ss.exists()) applySettings(ss.data());
     if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
-    customer(fromDoc(ds.id, ds.data()));
+    const dv = fromDoc(ds.id, ds.data());
+    logScan(dv);
+    customer(dv, await unreadAnn(id));
   } catch(e){
     app.innerHTML = `<div class="wrap"><div class="card"><h2>Sayfa açılamadı</h2><p class="mute small">İnternet bağlantınızı kontrol edip tekrar deneyin. (${esc(e.code||e.message)})</p></div></div>`;
   }
 }
 
-function customer(d){
+function customer(d, anns = []){
   const n = nextMaint(d), [c,t] = state(n.left), s = S.settings;
   const wEnd = addMonths(d.install, d.warranty), wLeft = daysTo(wEnd);
   const xw = d.xw && d.xw.months ? {end:addMonths(d.xw.start, +d.xw.months)} : null;
@@ -232,6 +274,7 @@ function customer(d){
   <div class="wrap">
     <div class="small mute">Hoş geldiniz</div><h1 style="font-size:22px">${esc(d.owner)}</h1>
     <div class="small mute">${esc(d.model)} · Seri no ${esc(d.serial||'—')}</div>
+    ${anns.map(a=>`<div class="card annc" style="border-color:var(--warn);background:var(--warnb)"><div class="small" style="color:var(--warn);font-weight:700">${Array.isArray(a.to)&&a.to.length?'✉️ Size özel mesaj':'📢 Duyuru'} · ${fdt(a.at)}</div><div style="white-space:pre-wrap;margin:6px 0 10px">${esc(a.text)}</div><button class="btn full" data-ann="${esc(a.id)}">Okudum</button></div>`).join('')}
 
     <div class="card"><div class="ring">${ring(n.left, n.pct)}
       <div><span class="chip ${c}">${t}</span>
@@ -261,6 +304,12 @@ function customer(d){
       ${xw?`<div class="row between" style="margin-top:10px"><div><h3>Ek garanti</h3><div class="small mute">${esc(d.xw.note||'')}</div></div><span class="chip ${daysTo(xw.end)>0?'ok':'bad'}">${daysTo(xw.end)>0?fmt(xw.end)+"'e kadar":'Sona erdi'}</span></div>`:''}</div>
   </div>`;
   document.getElementById('newReq').onclick = () => requestForm(d);
+  app.querySelectorAll('[data-ann]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const a = anns.find(x => x.id === b.dataset.ann);
+    const ok = await run(setDoc(doc(db,'reads',a.id+'_'+d.id), {ann:a.id, device:d.id, no:d.no||'', owner:d.owner||'', at:new Date().toISOString()}));
+    if(ok){ b.closest('.annc').remove(); toast('Teşekkürler'); } else b.disabled = false;
+  });
 }
 
 function requestForm(d){
@@ -293,14 +342,14 @@ let tab = 'ozet', sel = null, q = '', fl = 'hepsi', rt = 'acik';
 function panel(){
   if(!user) return loginView();
   if(!S.ready){ app.innerHTML = '<div class="wrap"><p class="mute">Veriler yükleniyor…</p></div>'; return; }
-  const tabs = [['ozet','Özet'],['cihaz','Cihazlar'],['talep','Talepler'],['ayar','Ayarlar']];
+  const tabs = [['ozet','Özet'],['cihaz','Cihazlar'],['talep','Talepler'],['duyuru','Duyuru'],['ayar','Ayarlar']];
   const nw = S.requests.filter(r=>r.status==='yeni').length;
   app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)} <span>Panel</span></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
   <div class="wrap"><div class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}${k==='talep'&&nw?' ('+nw+')':''}</button>`).join('')}</div><div id="pv"></div></div>`;
   document.getElementById('out').onclick = e => { e.preventDefault(); signOut(auth).then(()=>{ location.hash=''; route(); }); };
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab=b.dataset.t; sel=null; panel(); });
   const pv = document.getElementById('pv');
-  ({ozet:pOzet, cihaz:v=>sel&&dev(sel)?pDetay(v):pCihaz(v), talep:pTalep, ayar:pAyar})[tab](pv);
+  ({ozet:pOzet, cihaz:v=>sel&&dev(sel)?pDetay(v):pCihaz(v), talep:pTalep, duyuru:pDuyuru, ayar:pAyar})[tab](pv);
 }
 
 function pOzet(pv){
@@ -309,6 +358,7 @@ function pOzet(pv){
   const nw = S.requests.filter(r=>r.status==='yeni').length, pl = S.requests.filter(r=>r.status==='plan').length;
   const todayN = S.devices.filter(d=>d.added===iso(Date.now())).length;
   const show = [...late,...soon];
+  const scanHtml = `<div class="card"><h2>Son okutmalar</h2><p class="small mute">QR kodu okutulan son 15 kayıt.</p>${S.scans.slice(0,15).map(s=>`<div class="li" style="cursor:default"><div><b>${esc(s.owner)}</b><div class="small mute">${esc(s.no)} · ${esc(s.os)} · ${esc(s.br)}</div></div><span class="small mute">${fdt(s.at)}</span></div>`).join('') || '<p class="mute small">Henüz okutma yok.</p>'}</div>`;
   pv.innerHTML = `<div class="stats">
     <div class="stat"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
     <div class="stat"><span class="small mute">Bugün eklenen</span><b>${todayN}</b></div>
@@ -316,34 +366,89 @@ function pOzet(pv){
     <div class="stat"><span class="small mute">Planlı servis</span><b style="color:var(--brand)">${pl}</b></div>
     <div class="stat"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
     <div class="stat"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
+  ${scanHtml}
   <div class="card"><div class="row between"><h2>Aranacak müşteriler</h2><button class="btn sec sm" id="prt">🖨 Liste çıktısı (A4)</button></div><p class="small mute">Bakımı gelen veya geçen cihazlar (pasif kayıtlar dahil değil). WhatsApp ile tek dokunuşla hatırlatma gönderin.</p>
-    ${show.slice(0,60).map(({d,n})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(n.f.n)} · ${n.left<0?Math.abs(n.left)+' gün gecikti':n.left+' gün kaldı'}</div></div>
+    ${show.slice(0,60).map(({d,n})=>`<div class="li ${bucket(d,n.left)}" style="cursor:default"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(n.f.n)} · ${n.left<0?Math.abs(n.left)+' gün gecikti':n.left+' gün kaldı'}</div></div>
       <a class="btn sm" href="${esc(waLink(toWa(d.phone),`Merhaba ${d.owner}, ${S.settings.firm} olarak yazıyoruz. ${d.model} cihazınızın filtre bakım zamanı ${n.left<0?'geçti':'yaklaştı'}. Size uygun bir gün belirleyelim mi?`))}">Hatırlat</a></div>`).join('') || '<p class="mute">Bekleyen bakım yok.</p>'}
     ${show.length>60?`<p class="small mute" style="margin-bottom:0">İlk 60 müşteri gösteriliyor. Tamamı için A4 çıktısını kullanın.</p>`:''}
   </div>`;
   pv.querySelector('#prt').onclick = () => printList();
 }
 
-function printList(days){
-  days = days===undefined ? 30 : +days;
-  const rows = S.devices.filter(d=>!d.passive).map(d=>({d,n:nextMaint(d)})).filter(x=>x.n.left<=days).sort((a,b)=>a.n.left-b.n.left);
-  const old = document.getElementById('pv-print'); if(old) old.remove();
+const setPage = css => { let s = document.getElementById('pg-style'); if(!s){ s = document.createElement('style'); s.id = 'pg-style'; document.head.appendChild(s); } s.textContent = css || ''; };
+function closePrint(){ const o = document.getElementById('pv-print'); if(o) o.remove(); setPage(''); }
+
+function printList(days, pre){
+  days = days===undefined ? 30 : days==='all' ? 'all' : +days;
+  const all = days === 'all';
+  const rows = (all ? S.devices.slice() : S.devices.filter(d=>!d.passive)).map(d=>({d,n:nextMaint(d)}))
+    .filter(x => all || x.n.left<=days)
+    .sort(all ? (a,b)=>String(a.d.owner).localeCompare(String(b.d.owner),'tr') : (a,b)=>a.n.left-b.n.left);
+  closePrint(); setPage('@page{size:A4;margin:10mm}');
   const el = document.createElement('div'); el.id='pv-print';
-  const opts = [[0,'Sadece bakımı geçenler'],[30,'Geçenler + 30 gün içinde'],[60,'Geçenler + 60 gün içinde'],[90,'Geçenler + 90 gün içinde']];
+  const opts = [['all','Tüm müşteri listesi'],[0,'Sadece bakımı geçenler'],[30,'Geçenler + 30 gün içinde'],[60,'Geçenler + 60 gün içinde'],[90,'Geçenler + 90 gün içinde']];
   const sd = s => new Date(s).toLocaleDateString('tr-TR');
-  el.innerHTML = `<div class="noprint ptool"><select id="pr-days">${opts.map(([v,t])=>`<option value="${v}" ${v===days?'selected':''}>${t}</option>`).join('')}</select>
+  const on = d => !pre || pre.has(d.id);
+  el.innerHTML = `<div class="noprint ptool"><select id="pr-days">${opts.map(([v,t])=>`<option value="${v}" ${String(v)===String(days)?'selected':''}>${t}</option>`).join('')}</select>
     <button class="btn" id="pr-go">🖨 Yazdır</button><button class="btn sec" id="pr-x">Kapat</button>
-    <span class="small" style="color:#444">Yazdır penceresinde kağıt: A4.</span></div>
-  <h1>${esc(S.settings.firm)} — Bakım Listesi</h1>
-  <p class="sub">${sd(Date.now())} · ${rows.length} müşteri · en çok geciken en üstte</p>
-  <table><thead><tr><th>#</th><th>Müşteri</th><th>Telefon</th><th>Adres</th><th>Cihaz</th><th>Bakım tarihi</th><th>Durum</th><th>Aradım</th></tr></thead><tbody>
-  ${rows.map(({d,n},i)=>{const more=d.filters.filter(f=>filterInfo(f).left<=days).length-1;return `<tr><td>${i+1}</td><td><b>${esc(d.owner)}</b></td><td style="white-space:nowrap">${esc(d.phone)}</td><td>${esc(d.address||'')}</td>
+    <button class="btn sec sm" id="pr-all">Tümünü seç</button><button class="btn sec sm" id="pr-none">Seçimi temizle</button>
+    <span class="small" style="color:#444;flex-basis:100%">Yazdırmak istediğin kişileri işaretle. Sadece işaretliler A4'e basılır.</span></div>
+  <h1>${esc(S.settings.firm)} — ${all?'Müşteri Listesi':'Bakım Listesi'}</h1>
+  <p class="sub">${sd(Date.now())} · <span id="pr-cnt"></span>${all?'':' · en çok geciken en üstte'}<br><span class="lgs">🔴 bakımı geçmiş · 🟠 0-30 gün · 🟡 31-60 gün · 🟢 zamanı var · ⚪ pasif</span><span class="lgp">▲▲ bakımı geçmiş (koyu) · ▲ 0-30 gün (açık gri) · △ 31-60 gün · işaretsiz: zamanı var</span></p>
+  <table><thead><tr><th class="noprint"></th><th>#</th><th>Müşteri</th><th>Telefon</th><th>Adres</th><th>Cihaz</th><th>Bakım tarihi</th><th>Durum</th><th>Aradım</th></tr></thead><tbody>
+  ${rows.map(({d,n})=>{const b=bucket(d,n.left),more=all?0:d.filters.filter(f=>filterInfo(f).left<=days).length-1;return `<tr class="${on(d)?'':'off'} ${b}"><td class="noprint"><input type="checkbox" ${on(d)?'checked':''}></td><td class="rn"></td><td><b>${esc(d.owner)}</b>${d.passive?' <span style="font-weight:400">(pasif)</span>':''}</td><td style="white-space:nowrap">${esc(d.phone)}</td><td>${esc(d.address||'')}</td>
     <td>${esc(d.no)}<br>${esc(n.f.n)}${more>0?' +'+more+' filtre':''}</td><td style="white-space:nowrap">${sd(n.due)}</td>
-    <td class="${n.left<0?'late':''}" style="white-space:nowrap">${n.left<0?Math.abs(n.left)+' gün geçti':n.left+' gün kaldı'}</td><td style="text-align:center">☐</td></tr>`}).join('')}
+    <td class="${n.left<0?'late':''}" style="white-space:nowrap"><span class="mk">${BMARK[b]}</span>${n.left<0?Math.abs(n.left)+' gün geçti':n.left+' gün kaldı'}</td><td style="text-align:center">☐</td></tr>`}).join('')}
   </tbody></table>${rows.length?'':'<p>Listelenecek müşteri yok.</p>'}`;
   document.body.appendChild(el);
-  el.querySelector('#pr-days').onchange = e => printList(e.target.value);
-  el.querySelector('#pr-x').onclick = () => el.remove();
+  const cnt = () => { el.querySelector('#pr-cnt').textContent = el.querySelectorAll('tbody tr:not(.off)').length + ' müşteri seçili (toplam ' + rows.length + ')'; };
+  cnt();
+  el.querySelectorAll('tbody tr').forEach(tr => tr.querySelector('input').onchange = e => { tr.classList.toggle('off', !e.target.checked); cnt(); });
+  const setAll = v => { el.querySelectorAll('tbody tr').forEach(tr => { tr.classList.toggle('off', !v); tr.querySelector('input').checked = v; }); cnt(); };
+  el.querySelector('#pr-all').onclick = () => setAll(true);
+  el.querySelector('#pr-none').onclick = () => setAll(false);
+  el.querySelector('#pr-days').onchange = e => printList(e.target.value, pre);
+  el.querySelector('#pr-x').onclick = closePrint;
+  el.querySelector('#pr-go').onclick = () => {
+    if(!el.querySelector('tbody tr:not(.off)')) return toast('Yazdırılacak kişi seçilmedi');
+    try { window.print(); } catch(err) { toast('Yazdırma açılamadı'); }
+  };
+}
+
+/* ---------- QR üretme ve etiket yazdırma ---------- */
+const loadQR = async () => {
+  if(window.qrcode) return;
+  const urls = ['https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js','https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js','https://unpkg.com/qrcode-generator@1.4.4/qrcode.js'];
+  for(const u of urls){
+    const ok = await new Promise(r => { const s = document.createElement('script'); s.src = u; s.onload = () => r(true); s.onerror = () => { s.remove(); r(false); }; document.head.appendChild(s); });
+    if(ok && window.qrcode) return;
+  }
+  throw new Error('QR kütüphanesi yüklenemedi, internetinizi kontrol edin');
+};
+const qrSvg = text => {
+  const q = window.qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(), m = 3; let d = '';
+  for(let r = 0; r < n; r++) for(let c = 0; c < n; c++) if(q.isDark(r, c)) d += `M${c+m} ${r+m}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" style="width:100%;height:auto;display:block"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+};
+let qrMode = 'h';
+async function printQR(list, mode){
+  if(mode) qrMode = mode;
+  if(!list.length) return toast('Yazdırılacak kayıt yok');
+  const MAX = 300, cut = list.length > MAX, shown = list.slice(0, MAX);
+  try { await loadQR(); } catch(e){ return toast(e.message); }
+  closePrint();
+  const h = qrMode === 'h';
+  setPage(`@page{size:${h?'50mm 30mm':'30mm 50mm'};margin:0}`);
+  const el = document.createElement('div'); el.id = 'pv-print';
+  const lab = d => `<div class="qrl ${h?'qh':'qv'}"><div class="qrb">${qrSvg(link(d))}</div><div class="qrx"><b>${esc(d.owner)}</b><span>${esc(d.no)}</span><span>Bakım takibi için okutun</span><span>${esc(S.settings.phone)}</span></div></div>`;
+  el.innerHTML = `<div class="noprint ptool"><button class="btn" id="pr-go">🖨 Yazdır</button><button class="btn sec" id="pr-x">Kapat</button>
+    <select id="pr-m"><option value="h" ${h?'selected':''}>Yatay etiket 50×30 mm</option><option value="v" ${h?'':'selected'}>Dikey etiket 30×50 mm</option></select>
+    <span class="small" style="color:#444;flex-basis:100%">${shown.length} etiket, her biri ayrı etiket olarak basılır${cut?' (ilk '+MAX+' kayıt, listeyi daraltıp tekrar yazdırın)':''}. Yazıcıda kağıt boyutunu etiketle aynı seçin.</span></div>
+    ${shown.map(lab).join('')}`;
+  document.body.appendChild(el);
+  el.querySelector('#pr-x').onclick = closePrint;
+  el.querySelector('#pr-m').onchange = e => printQR(list, e.target.value);
   el.querySelector('#pr-go').onclick = () => { try { window.print(); } catch(err) { toast('Yazdırma açılamadı'); } };
 }
 
@@ -353,13 +458,15 @@ function pCihaz(pv){
     && (fl==='hepsi' || (fl==='bugun' ? d.added===today : !!d.added && d.added>=wk))).sort((a,b)=>a.owner.localeCompare(b.owner,'tr'));
   pv.innerHTML = `<div class="row" style="margin-top:12px"><input id="q" placeholder="İsim, cihaz no, telefon…" value="${esc(q)}"><button class="btn" id="add" style="flex:0 0 auto">+ Yeni</button></div>
   <div class="tabs">${[['hepsi','Hepsi'],['bugun','Bugün eklenen'],['hafta','Son 7 gün']].map(([k,n])=>`<button data-fl="${k}" class="${fl===k?'on':''}">${n}</button>`).join('')}<button id="imp">📥 Excel'den yükle</button></div>
-  <div class="card"><div class="small mute" style="margin-bottom:4px">${list.length} kayıt</div>${list.slice(0,100).map(d=>{const n=nextMaint(d),[c]=state(n.left);return `<div class="li" data-id="${esc(d.id)}"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(d.model)}</div></div>${d.passive?'<span class="chip info">Pasif</span>':`<span class="chip ${c}">${n.left<0?Math.abs(n.left)+' g gecikti':n.left+' gün'}</span>`}</div>`}).join('')||'<p class="mute">Kayıt bulunamadı.</p>'}
+  <div class="card"><div class="small mute" style="margin-bottom:6px">${list.length} kayıt</div><div class="small mute" style="margin-bottom:8px">🔴 bakımı geçmiş · 🟠 0-30 gün · 🟡 31-60 gün · 🟢 zamanı var · ⚪ pasif</div><div class="row" style="flex-wrap:wrap;margin-bottom:8px"><button class="btn sec sm" id="pl">🖨 Listeyi yazdır (A4)</button><button class="btn sec sm" id="pqr">🏷 QR etiketi yazdır</button></div>${list.slice(0,100).map(d=>{const n=nextMaint(d),[c]=state(n.left);return `<div class="li ${bucket(d,n.left)}" data-id="${esc(d.id)}"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(d.model)}</div></div>${d.passive?'<span class="chip info">Pasif</span>':`<span class="chip ${c}">${n.left<0?Math.abs(n.left)+' g gecikti':n.left+' gün'}</span>`}</div>`}).join('')||'<p class="mute">Kayıt bulunamadı.</p>'}
   ${list.length>100?'<p class="small mute" style="margin-bottom:0">İlk 100 kayıt gösteriliyor, aramayı daraltın.</p>':''}</div>`;
   const qi = pv.querySelector('#q'); qi.oninput = () => { q=qi.value; pCihaz(pv); const n=pv.querySelector('#q'); n.focus(); n.setSelectionRange(q.length,q.length); };
   pv.querySelectorAll('[data-id]').forEach(r => r.onclick = () => { sel=r.dataset.id; panel(); });
   pv.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { fl=b.dataset.fl; pCihaz(pv); });
   pv.querySelector('#add').onclick = () => deviceForm();
   pv.querySelector('#imp').onclick = () => importForm();
+  pv.querySelector('#pl').onclick = () => printList('all', new Set(list.map(d=>d.id)));
+  pv.querySelector('#pqr').onclick = () => printQR(list);
 }
 
 
@@ -474,14 +581,18 @@ function pDetay(pv){
     <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" id="xw">Ek garanti</button><button class="btn sec" style="flex:1" id="pas">${d.passive?'Takibe al':'Pasife al'}</button></div>
     <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Müşteri ekranını aç</a></div></div>
   <div class="card"><h2>QR etiket adresi</h2><p class="small mute">Etiketteki QR kod bu adresi açar. Adres cihaza özeldir, başkası tahmin edemez.</p>
-    <div class="code">${esc(url)}</div>
-    <div class="row" style="margin-top:10px"><button class="btn sec sm" id="cp">Adresi kopyala</button></div></div>
+    <div id="qrbox" style="width:210px;max-width:75%;margin:12px auto 0;background:#fff;padding:6px;border-radius:10px"><span class="small" style="color:#555">QR hazırlanıyor…</span></div>
+    <div class="code" style="margin-top:10px">${esc(url)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="pq">🏷 QR etiketi yazdır</button><button class="btn sec sm" id="cp">Adresi kopyala</button></div></div>
   <div class="card"><h2>Filtreler</h2>${d.filters.map(f=>{const i=filterInfo(f),[fc]=state(i.left);return `<div class="flt"><div class="row between"><span style="font-size:14px">${esc(f.n)} <span class="mute small">(${f.l} ay${f.m?', özel':''})</span></span><span class="small" style="color:var(--${fc})">${i.left<0?Math.abs(i.left)+' g gecikti':i.left+' gün'}</span></div><div class="bar"><i style="width:${i.left<0?100:i.pct}%;background:var(--${fc})"></i></div></div>`}).join('')}</div>
   ${reqs.length?`<div class="card"><h2>Servis talepleri</h2>${reqs.map(r=>`<div class="li" style="cursor:default"><div><b>${esc(r.reason)}</b><div class="small mute">${esc(r.id)} · ${fdt(r.created||r.date)}</div></div><span class="chip ${(STATUS[r.status]||STATUS.yeni)[1]}">${(STATUS[r.status]||STATUS.yeni)[0]}</span></div>`).join('')}</div>`:''}
   <div class="card"><h2>Geçmiş</h2><div class="tl">${d.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<div class="tli"><div class="row between"><b>${esc(h.title)}</b><span class="small mute">${fmt(h.date)}</span></div><div class="small mute">${(h.items||[]).map(esc).join(' · ')}</div></div>`).join('')}</div></div>
   <button class="btn red full" id="del" style="margin-top:16px">Kaydı sil</button>`;
   pv.querySelector('#back').onclick = e => { e.preventDefault(); sel=null; panel(); };
   pv.querySelector('#cp').onclick = () => copy(url);
+  pv.querySelector('#pq').onclick = () => printQR([d]);
+  loadQR().then(() => { const b = pv.querySelector('#qrbox'); if(b) b.innerHTML = qrSvg(url); })
+    .catch(e => { const b = pv.querySelector('#qrbox'); if(b) b.innerHTML = '<span class="small" style="color:#c23b31">' + esc(e.message) + '</span>'; });
   pv.querySelector('#maint').onclick = () => maintForm(d);
   pv.querySelector('#edit').onclick = () => deviceForm(d);
   pv.querySelector('#xw').onclick = () => xwForm(d);
@@ -562,6 +673,74 @@ function pTalep(pv){
   pv.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if(dev(b.dataset.go)){ tab='cihaz'; sel=b.dataset.go; panel(); } });
 }
 
+/* ---------- Duyurular ---------- */
+let annDraft = {text:'', mode:'all', sel:new Set(), q:''};
+function pDuyuru(pv){
+  const act = S.devices.filter(d=>!d.passive).sort((a,b)=>String(a.owner).localeCompare(String(b.owner),'tr'));
+  const items = S.ann.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  const targets = a => Array.isArray(a.to) && a.to.length ? act.filter(d=>a.to.includes(d.id)) : act;
+  const card = a => {
+    const rd = S.reads.filter(r=>r.ann===a.id).sort((x,y)=>String(y.at).localeCompare(String(x.at)));
+    const ids = new Set(rd.map(r=>r.device));
+    const tg = targets(a), unread = tg.filter(d=>!ids.has(d.id));
+    const priv = Array.isArray(a.to) && a.to.length;
+    const kime = priv ? a.to.map(id=>{const d=dev(id); return d ? d.owner : '(silinmiş kayıt)';}).join(', ') : 'Tüm müşteriler';
+    return `<div style="padding:12px 0;border-bottom:1px solid var(--line)">
+      <div class="small mute">${fdt(a.at)}</div>
+      <div class="small"><b>Kime:</b> ${esc(kime)}</div>
+      <div style="white-space:pre-wrap;margin:4px 0 8px">${esc(a.text)}</div>
+      <div class="row between" style="flex-wrap:wrap"><div class="row"><span class="chip ok">${rd.length} okudu</span><span class="chip warn">${unread.length} okumadı</span></div><button class="btn sec sm" data-del="${esc(a.id)}">Sil</button></div>
+      <details style="margin-top:8px"><summary class="small">Kim okudu, kim okumadı</summary>
+        <div class="small" style="margin-top:8px"><b>Okuyanlar (${rd.length})</b>${rd.map(r=>`<div class="mute">${esc(r.owner)} · ${esc(r.no)} · ${fdt(r.at)}</div>`).join('') || '<div class="mute">Henüz kimse okumadı.</div>'}</div>
+        <div class="small" style="margin-top:8px"><b>Okumayanlar (${unread.length})</b>${unread.map(d=>`<div class="mute">${esc(d.owner)} · ${esc(d.no)}</div>`).join('') || '<div class="mute">Herkes okudu.</div>'}</div>
+      </details></div>`;
+  };
+  const D = annDraft;
+  pv.innerHTML = `<div class="card"><h2>Yeni duyuru</h2>
+    <form id="af"><label>Mesaj</label><textarea name="text" rows="4" required placeholder="Örn: Şebeke suyu kesintisi nedeniyle lütfen arıtmanızın vanasını kapatınız.">${esc(D.text)}</textarea>
+    <label>Kime?</label>
+    <div class="chk"><input type="radio" name="mode" value="all" id="m-all" ${D.mode==='all'?'checked':''}><label for="m-all" style="margin:0">Tüm müşteriler</label></div>
+    <div class="chk"><input type="radio" name="mode" value="sel" id="m-sel" ${D.mode==='sel'?'checked':''}><label for="m-sel" style="margin:0">Seçili müşteriler <span class="mute" id="selcnt">(${D.sel.size} seçili)</span></label></div>
+    <div id="selbox" style="display:${D.mode==='sel'?'block':'none'};margin-top:6px">
+      <input id="sq" type="search" placeholder="İsim veya cihaz no ara" value="${esc(D.q)}">
+      <div class="row" style="margin:8px 0"><button type="button" class="btn sec sm" id="sall">Görünenleri seç</button><button type="button" class="btn sec sm" id="snone">Seçimi temizle</button></div>
+      <div style="max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:2px 10px">
+      ${act.map(d=>`<label class="chk" data-k="${esc((d.owner+' '+d.no).toLocaleLowerCase('tr'))}" style="margin:0"><input type="checkbox" value="${esc(d.id)}" ${D.sel.has(d.id)?'checked':''}><span>${esc(d.owner)} <span class="mute small">· ${esc(d.no)}</span></span></label>`).join('') || '<p class="mute small">Kayıtlı müşteri yok.</p>'}
+      </div></div>
+    <button class="btn full" style="margin-top:12px">Duyuruyu gönder</button></form></div>
+    <div class="card"><h2>Gönderilen duyurular (${items.length})</h2>${items.map(card).join('') || '<p class="mute small">Henüz duyuru yok.</p>'}</div>`;
+
+  const f = pv.querySelector('#af'), box = pv.querySelector('#selbox'), cnt = pv.querySelector('#selcnt');
+  const upd = () => { cnt.textContent = '(' + D.sel.size + ' seçili)'; };
+  const filt = () => { const q = D.q.trim().toLocaleLowerCase('tr'); f.querySelectorAll('[data-k]').forEach(l => l.style.display = !q || l.dataset.k.includes(q) ? '' : 'none'); };
+  filt();
+  f.elements.text.oninput = e => { D.text = e.target.value; };
+  f.querySelectorAll('[name=mode]').forEach(r => r.onchange = () => { D.mode = r.value; box.style.display = D.mode==='sel' ? 'block' : 'none'; });
+  pv.querySelector('#sq').oninput = e => { D.q = e.target.value; filt(); };
+  f.querySelectorAll('[data-k] input').forEach(c => c.onchange = () => { c.checked ? D.sel.add(c.value) : D.sel.delete(c.value); upd(); });
+  pv.querySelector('#sall').onclick = () => { f.querySelectorAll('[data-k]').forEach(l => { if(l.style.display !== 'none'){ const c = l.querySelector('input'); c.checked = true; D.sel.add(c.value); } }); upd(); };
+  pv.querySelector('#snone').onclick = () => { D.sel.clear(); f.querySelectorAll('[data-k] input').forEach(c => c.checked = false); upd(); };
+
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const text = D.text.trim();
+    if(!text) return;
+    const to = D.mode === 'sel' ? [...D.sel] : [];
+    if(D.mode === 'sel' && !to.length) return toast('En az bir müşteri seçin');
+    if(await run(setDoc(doc(db,'announcements',token()), {text, at:new Date().toISOString(), to}), to.length ? 'Mesaj ' + to.length + ' müşteriye gönderildi' : 'Duyuru tüm müşterilere gönderildi')){
+      annDraft = {text:'', mode:'all', sel:new Set(), q:''};
+      pDuyuru(pv);
+    }
+  };
+  pv.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    if(!confirm('Bu duyuru silinsin mi? Okundu kayıtları da silinir.')) return;
+    const id = b.dataset.del, batch = writeBatch(db);
+    batch.delete(doc(db,'announcements',id));
+    S.reads.filter(r=>r.ann===id).forEach(r => batch.delete(doc(db,'reads',r.id)));
+    if(await run(batch.commit(), 'Duyuru silindi')) pDuyuru(pv);
+  });
+}
+
 /* ---------- Excel'den toplu yükleme ---------- */
 const loadX = () => window.XLSX ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=()=>no(new Error('Excel kütüphanesi yüklenemedi, internetinizi kontrol edin')); document.head.appendChild(s); });
 const col = (r, words, skip) => { for(const w of words){ const k = Object.keys(r).find(k=>{const l=k.toLocaleLowerCase('tr'); return l.includes(w) && !(skip && l.includes(skip));}); if(k) return r[k]; } return ''; };
@@ -603,7 +782,7 @@ function importForm(){
   go.onclick = async () => {
     const out = build(); go.disabled = true; go.textContent = 'Yükleniyor…';
     try { for(let i=0;i<out.length;i+=400){ const b = writeBatch(db); out.slice(i,i+400).forEach(d=>b.set(doc(db,'devices',d.id), devPayload(d))); await b.commit(); }
-      bg.remove(); toast(out.length+' müşteri yüklendi'); panel(); }
+      bg.remove(); fl = 'bugun'; toast(out.length+' müşteri yüklendi. QR etiketi için "QR etiketi yazdır"a basın'); panel(); }
     catch(err){ go.disabled=false; go.textContent='Yükle'; info.textContent='Yüklenemedi: '+(err.code||err.message); }
   };
 }
