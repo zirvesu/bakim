@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#f3f7fa;--card:#fff;--ink:#10212e;--mute:#5b6f7e;--line:#dfe8ef;--brand:#0a7cc2;--brand2:#e3f2fb;--ok:#1a8a5a;--okb:#e2f5ec;--warn:#b86e00;--warnb:#fdf1dc;--bad:#c23b31;--badb:#fbe6e4}
 @media (prefers-color-scheme:dark){:root{--bg:#0c151c;--card:#14212b;--ink:#e6eef4;--mute:#94a8b6;--line:#243542;--brand:#3aa4e6;--brand2:#132f42;--ok:#4cc48e;--okb:#12322a;--warn:#e6a23c;--warnb:#3a2c12;--bad:#f07167;--badb:#3d1c1a}}
-html,body{overscroll-behavior-y:contain}*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 h1,h2,h3{margin:0;line-height:1.2}h2{font-size:17px}h3{font-size:15px}a{color:var(--brand)}
 .wrap{max-width:560px;margin:0 auto;padding:16px 14px 90px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:600 15px system-ui,sans-serif;background:var(--brand);color:#fff;cursor:pointer;text-decoration:none}.btn.sec{background:var(--brand2);color:var(--brand)}.btn.red{background:var(--badb);color:var(--bad)}.btn.full{width:100%}.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
@@ -17,9 +17,8 @@ input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12p
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
-.sheet > .row:first-child{position:sticky;top:-18px;background:var(--card);padding:4px 0 8px;z-index:2}
-.top{background:var(--brand);color:#fff;padding:14px;position:sticky;top:0;z-index:40}.top .row{gap:6px}.top .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
-.logo{font-weight:800;font-size:18px;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}.logo svg{flex:0 0 auto;width:34px;height:34px}.logo span{opacity:.75;font-weight:500}
+.top{background:var(--brand);color:#fff;padding:14px}.top .in{max-width:560px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.3px}.logo span{opacity:.75;font-weight:500}
 .ring{display:flex;gap:16px;align-items:center}.ring svg{flex:0 0 auto}
 .bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;border-radius:9px}
 .flt{padding:10px 0;border-bottom:1px solid var(--line)}.flt:last-child{border-bottom:0}
@@ -39,11 +38,6 @@ input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12p
 #pv-print th{background:#e8e8e8}#pv-print thead{display:table-header-group}#pv-print tr{page-break-inside:avoid}
 #pv-print .late{font-weight:700}#pv-print .ptool{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ccc}
 #pv-print .ptool select{width:auto;background:#fff;color:#000}
-.lblgrid{display:flex;flex-wrap:wrap;gap:2mm;align-content:flex-start}
-.lbl{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:1mm;padding:1.5mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;background:#fff;color:#000;font-family:system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.lbl.v{flex-direction:column}.lbl.cut{outline:.2mm dashed #888;outline-offset:-.2mm}
-.lbl .lq{flex:0 0 auto;width:26mm;height:26mm}.lbl .lq svg{display:block;width:100%;height:100%}
-.lbl .lt{text-align:center;line-height:1.15;overflow:hidden}
 @page{size:A4;margin:10mm}
 @media print{body>*:not(#pv-print){display:none!important}#pv-print{position:static;overflow:visible;padding:0}#pv-print .noprint{display:none!important}}
 </style>
@@ -68,7 +62,6 @@ const fb = initializeApp(firebaseConfig), auth = getAuth(fb), db = getFirestore(
 
 /* ---------- Sabitler ---------- */
 const DAY = 864e5;
-const ZS = '<svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#fff"/><text x="22" y="33" text-anchor="middle" font-family="Times New Roman,Times,Liberation Serif,serif" font-weight="700" font-size="30" letter-spacing="-1" fill="#000">ZS</text></svg>';
 const FT0 = {
   sed:['Sediment filtre (PPS 5 mikron)',6], gac:['Granül aktif karbon (GAC)',6], cto:['Blok karbon (CTO)',6],
   mem:['Membran filtre (Vontron NSF)',12], ph:['pH alkali mineral filtre',12], b12:['B12 filtre',12],
@@ -90,8 +83,6 @@ const MODELS = {...MODELS0};
 function applyCustom(){
   Object.keys(FT).forEach(k=>{ if(!(k in FT0)) delete FT[k]; });
   Object.keys(MODELS).forEach(k=>{ if(!(k in MODELS0)) delete MODELS[k]; });
-  Object.keys(MODELS0).forEach(k=>{ MODELS[k]=MODELS0[k]; });
-  (S.settings.hm||[]).forEach(k=>{ delete MODELS[k]; });
   Object.entries(S.settings.cf||{}).forEach(([k,v])=>{ FT[k]=[v.n, +v.m||12]; });
   Object.entries(S.settings.cm||{}).forEach(([n,a])=>{ MODELS[n]=a; });
 }
@@ -122,7 +113,7 @@ let user = null, authReady = false, unsubs = [];
 function applySettings(x){ S.settings = {...DEFAULT_SETTINGS, ...(x||{}), life:{...((x&&x.life)||{})}, cf:{...((x&&x.cf)||{})}, cm:{...((x&&x.cm)||{})}}; applyCustom(); }
 function fromDoc(id, x){ const d = {id, ...x, filters:(x.filters||[]).map(f=>({k:f.k,last:f.last,m:f.m})), history:x.history||[]}; hydrate(d); return d; }
 const devPayload = d => ({no:d.no||'', owner:d.owner||'', phone:d.phone||'', address:d.address||'', model:d.model, serial:d.serial||'', install:d.install, warranty:+d.warranty||0,
-  added:d.added||'', passive:!!d.passive, xw:d.xw||null, duyAck:d.duyAck??null, okutma:d.okutma||[],
+  added:d.added||'', passive:!!d.passive, xw:d.xw||null,
   filters:d.filters.map(f=>f.m?{k:f.k,last:f.last,m:+f.m}:{k:f.k,last:f.last}), history:d.history.map(h=>({date:h.date,title:h.title,items:h.items||[],tech:h.tech||''}))});
 const reqPayload = r => ({device:r.device, reason:r.reason, date:r.date, slot:r.slot, phone:r.phone, note:r.note||'', status:r.status, created:r.created});
 
@@ -132,7 +123,7 @@ async function run(promise, okMsg){
 }
 const saveDevice = d => run(setDoc(doc(db,'devices',d.id), devPayload(d)));
 const saveReq = r => run(setDoc(doc(db,'requests',r.id), reqPayload(r)));
-const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[], duy:S.settings.duy||{}}));
+const saveSettings = () => run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}}));
 
 function startSync(){
   stopSync();
@@ -196,7 +187,7 @@ window.addEventListener('hashchange', route);
 
 function landing(){
   const s = S.settings;
-  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(s.firm)}</div></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(s.firm)}</div></div></div>
   <div class="wrap">
     <div class="card"><h2>Cihaz bakım takibi</h2>
       <p class="mute small">Bakım durumunuzu ve geçmiş işlemleri görmek için arıtma cihazınızın üzerindeki QR kodu telefonunuzun kamerasıyla okutun.</p>
@@ -206,7 +197,7 @@ function landing(){
 }
 
 function loginView(){
-  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(S.settings.firm)} <span>Panel</span></div></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)} <span>Panel</span></div></div></div>
   <div class="wrap"><div class="card"><h2>Yönetici girişi</h2>
     <form id="lf"><label>E-posta</label><input name="email" type="email" autocomplete="username" required>
     <label>Şifre</label><input name="pw" type="password" autocomplete="current-password" required>
@@ -226,27 +217,19 @@ async function customerRoute(id){
   try {
     const [ds, ss] = await Promise.all([getDoc(doc(db,'devices',id)), getDoc(doc(db,'settings','main')).catch(()=>null)]);
     if(ss && ss.exists()) applySettings(ss.data());
-    if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
-    const dv = fromDoc(ds.id, ds.data()); customer(dv); bindAck(dv); logScan(dv);
+    if(!ds.exists()){ app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)}</div></div></div><div class="wrap"><div class="card"><h2>Kayıt bulunamadı</h2><p class="mute small">Bu QR kodu bir cihaza bağlı değil. Lütfen ${esc(S.settings.phone)} numarasından bize ulaşın.</p></div></div>`; return; }
+    customer(fromDoc(ds.id, ds.data()));
   } catch(e){
     app.innerHTML = `<div class="wrap"><div class="card"><h2>Sayfa açılamadı</h2><p class="mute small">İnternet bağlantınızı kontrol edip tekrar deneyin. (${esc(e.code||e.message)})</p></div></div>`;
   }
 }
 
-async function bindAck(d){ const b = document.getElementById('okd'); if(!b) return;
-  b.onclick = async () => { const id = S.settings.duy.id||1; try { await setDoc(doc(db,'devices',d.id), {duyAck:id}, {merge:true}); d.duyAck = id; customer(d); bindAck(d); } catch(e){ toast('Kaydedilemedi'); } }; }
-async function logScan(d){ if(user) return; try { const ua = navigator.userAgent||'';
-  const os = /iPhone|iPad|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':'Diğer';
-  const br = /Edg/.test(ua)?'Edge':/FxiOS/.test(ua)?'Firefox':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Diğer';
-  const list = [...(d.okutma||[]), {t:new Date().toISOString(), os, br}].slice(-30);
-  d.okutma = list; await setDoc(doc(db,'devices',d.id), {okutma:list}, {merge:true}); } catch(e){} }
-
 function customer(d){
   const n = nextMaint(d), [c,t] = state(n.left), s = S.settings;
   const wEnd = addMonths(d.install, d.warranty), wLeft = daysTo(wEnd);
   const xw = d.xw && d.xw.months ? {end:addMonths(d.xw.start, +d.xw.months)} : null;
-  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${ZS}${esc(s.firm)}</div></div></div>
-  <div class="wrap">${s.duy&&s.duy.on&&s.duy.t?`<div class="card" style="border-color:var(--warn)"><h2>Duyuru</h2><p style="white-space:pre-wrap">${esc(s.duy.t)}</p>${d.duyAck===(s.duy.id||1)?'<p class="small mute">Okudunuz, teşekkürler.</p>':'<button id="okd" class="btn full" style="margin-top:8px">Okudum</button>'}</div>`:''}
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(s.firm)}</div></div></div>
+  <div class="wrap">
     <div class="small mute">Hoş geldiniz</div><h1 style="font-size:22px">${esc(d.owner)}</h1>
     <div class="small mute">${esc(d.model)} · Seri no ${esc(d.serial||'—')}</div>
 
@@ -310,14 +293,12 @@ let tab = 'ozet', sel = null, q = '', fl = 'hepsi', rt = 'acik';
 function panel(){
   if(!user) return loginView();
   if(!S.ready){ app.innerHTML = '<div class="wrap"><p class="mute">Veriler yükleniyor…</p></div>'; return; }
-  const tabs = [['ozet','Özet'],['cihaz','Müşteriler'],['talep','Talepler'],['ayar','Ayarlar']];
+  const tabs = [['ozet','Özet'],['cihaz','Cihazlar'],['talep','Talepler'],['ayar','Ayarlar']];
   const nw = S.requests.filter(r=>r.status==='yeni').length;
-  app.innerHTML = `<div class="top"><div class="in"><div class="row">${(sel||tab!=='ozet')?'<button id="bk" class="btn sec sm" aria-label="Geri">←</button>':''}<div class="logo">${ZS}${esc(S.settings.firm)} <span>Panel</span></div></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
+  app.innerHTML = `<div class="top"><div class="in"><div class="logo">${esc(S.settings.firm)} <span>Panel</span></div><a href="#" id="out" style="color:#fff;font-size:13px">Çıkış</a></div></div>
   <div class="wrap"><div class="tabs">${tabs.map(([k,n])=>`<button data-t="${k}" class="${tab===k?'on':''}">${n}${k==='talep'&&nw?' ('+nw+')':''}</button>`).join('')}</div><div id="pv"></div></div>`;
   document.getElementById('out').onclick = e => { e.preventDefault(); signOut(auth).then(()=>{ location.hash=''; route(); }); };
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { tab=b.dataset.t; sel=null; panel(); });
-  const bk = document.getElementById('bk');
-  if(bk) bk.onclick = () => { if(sel){ sel=null; } else { tab='ozet'; } panel(); };
   const pv = document.getElementById('pv');
   ({ozet:pOzet, cihaz:v=>sel&&dev(sel)?pDetay(v):pCihaz(v), talep:pTalep, ayar:pAyar})[tab](pv);
 }
@@ -328,40 +309,19 @@ function pOzet(pv){
   const nw = S.requests.filter(r=>r.status==='yeni').length, pl = S.requests.filter(r=>r.status==='plan').length;
   const todayN = S.devices.filter(d=>d.added===iso(Date.now())).length;
   const show = [...late,...soon];
-  const scans = S.devices.flatMap(d=>(d.okutma||[]).map(x=>({d,x}))).sort((a,b)=>String(b.x.t).localeCompare(String(a.x.t))).slice(0,15);
   pv.innerHTML = `<div class="stats">
-    <div class="stat" data-k="total" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 12%, var(--card));border-color:color-mix(in srgb, var(--brand) 40%, transparent)"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
-    <div class="stat" data-k="today" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 16%, var(--card));border-color:color-mix(in srgb, var(--brand) 45%, transparent)"><span class="small mute">Bugün eklenen</span><b>${todayN}</b></div>
-    <div class="stat" data-k="nw" style="cursor:pointer;background:color-mix(in srgb, var(--bad) 16%, var(--card));border-color:color-mix(in srgb, var(--bad) 45%, transparent)"><span class="small mute">Yeni servis talebi</span><b style="color:var(--bad)">${nw}</b></div>
-    <div class="stat" data-k="pl" style="cursor:pointer;background:color-mix(in srgb, var(--brand) 16%, var(--card));border-color:color-mix(in srgb, var(--brand) 45%, transparent)"><span class="small mute">Planlı servis</span><b style="color:var(--brand)">${pl}</b></div>
-    <div class="stat" data-k="late" style="cursor:pointer;background:color-mix(in srgb, var(--bad) 16%, var(--card));border-color:color-mix(in srgb, var(--bad) 45%, transparent)"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
-    <div class="stat" data-k="soon" style="cursor:pointer;background:color-mix(in srgb, var(--warn) 16%, var(--card));border-color:color-mix(in srgb, var(--warn) 45%, transparent)"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
-  <div class="card"><h2>Son okutmalar</h2><p class="small mute">QR kodu okutulan son 15 kayıt.</p>${scans.map(({d,x})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner||'-')}</b><div class="small mute">${esc(d.no||'')} · ${esc(x.os)} · ${esc(x.br)}</div></div><span class="small mute">${esc(fdt(x.t))}</span></div>`).join('')||'<p class="mute">Henüz okutma yok.</p>'}</div>
+    <div class="stat"><span class="small mute">Toplam cihaz</span><b>${S.devices.length}</b></div>
+    <div class="stat"><span class="small mute">Bugün eklenen</span><b>${todayN}</b></div>
+    <div class="stat"><span class="small mute">Yeni servis talebi</span><b style="color:var(--bad)">${nw}</b></div>
+    <div class="stat"><span class="small mute">Planlı servis</span><b style="color:var(--brand)">${pl}</b></div>
+    <div class="stat"><span class="small mute">Bakımı gecikmiş</span><b style="color:var(--bad)">${late.length}</b></div>
+    <div class="stat"><span class="small mute">30 gün içinde bakım</span><b style="color:var(--warn)">${soon.length}</b></div></div>
   <div class="card"><div class="row between"><h2>Aranacak müşteriler</h2><button class="btn sec sm" id="prt">🖨 Liste çıktısı (A4)</button></div><p class="small mute">Bakımı gelen veya geçen cihazlar (pasif kayıtlar dahil değil). WhatsApp ile tek dokunuşla hatırlatma gönderin.</p>
     ${show.slice(0,60).map(({d,n})=>`<div class="li" style="cursor:default"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(n.f.n)} · ${n.left<0?Math.abs(n.left)+' gün gecikti':n.left+' gün kaldı'}</div></div>
       <a class="btn sm" href="${esc(waLink(toWa(d.phone),`Merhaba ${d.owner}, ${S.settings.firm} olarak yazıyoruz. ${d.model} cihazınızın filtre bakım zamanı ${n.left<0?'geçti':'yaklaştı'}. Size uygun bir gün belirleyelim mi?`))}">Hatırlat</a></div>`).join('') || '<p class="mute">Bekleyen bakım yok.</p>'}
     ${show.length>60?`<p class="small mute" style="margin-bottom:0">İlk 60 müşteri gösteriliyor. Tamamı için A4 çıktısını kullanın.</p>`:''}
   </div>`;
   pv.querySelector('#prt').onclick = () => printList();
-  pv.querySelectorAll('[data-k]').forEach(b => b.onclick = () => ozetSheet(b.dataset.k));
-}
-
-function ozetSheet(k){
-  const mkDev = d => ({t:d.owner||'-', s:`${d.no||''} · ${d.model||''}`, go:()=>{ tab='cihaz'; sel=d.id; }});
-  const mkReq = r => { const dv = S.devices.find(x=>x.id===r.device); return {t:dv?(dv.owner||'-'):(r.device||'-'), s:`${r.reason||''} · ${r.date||''} ${r.slot||''}`, go:()=>{ tab='talep'; }}; };
-  const mkDue = x => ({t:x.d.owner||'-', s:`${x.d.no||''} · ${x.n.f.n} · ${x.n.left<0?Math.abs(x.n.left)+' gün gecikti':x.n.left+' gün kaldı'}`, go:()=>{ tab='cihaz'; sel=x.d.id; }});
-  const act = S.devices.filter(d=>!d.passive).map(d=>({d,n:nextMaint(d)})).sort((a,b)=>a.n.left-b.n.left);
-  const map = {
-    total:['Tüm cihazlar', S.devices.map(mkDev)],
-    today:['Bugün eklenen', S.devices.filter(d=>d.added===iso(Date.now())).map(mkDev)],
-    nw:['Yeni servis talepleri', S.requests.filter(r=>r.status==='yeni').map(mkReq)],
-    pl:['Planlı servisler', S.requests.filter(r=>r.status==='plan').map(mkReq)],
-    late:['Bakımı gecikmiş', act.filter(x=>x.n.left<0).map(mkDue)],
-    soon:['30 gün içinde bakım', act.filter(x=>x.n.left>=0&&x.n.left<=30).map(mkDue)]
-  };
-  const [title, items] = map[k];
-  const bg = sheet(`<h2>${title} (${items.length})</h2><div style="max-height:60vh;overflow:auto">${items.map((it,i)=>`<div class="li" data-i="${i}" style="cursor:pointer"><div><b>${esc(it.t)}</b><div class="small mute">${esc(it.s)}</div></div></div>`).join('')||'<p class="mute">Kayıt yok.</p>'}</div><button class="btn sec full" data-close style="margin-top:12px">Kapat</button>`);
-  bg.querySelectorAll('[data-i]').forEach(el => el.onclick = () => { bg.remove(); items[+el.dataset.i].go(); panel(); });
 }
 
 function printList(days){
@@ -392,7 +352,7 @@ function pCihaz(pv){
   const list = S.devices.filter(d => (d.owner+d.no+d.serial+d.phone).toLocaleLowerCase('tr').includes(ql)
     && (fl==='hepsi' || (fl==='bugun' ? d.added===today : !!d.added && d.added>=wk))).sort((a,b)=>a.owner.localeCompare(b.owner,'tr'));
   pv.innerHTML = `<div class="row" style="margin-top:12px"><input id="q" placeholder="İsim, cihaz no, telefon…" value="${esc(q)}"><button class="btn" id="add" style="flex:0 0 auto">+ Yeni</button></div>
-  <div class="tabs">${[['hepsi','Hepsi'],['bugun','Bugün eklenen'],['hafta','Son 7 gün']].map(([k,n])=>`<button data-fl="${k}" class="${fl===k?'on':''}">${n}</button>`).join('')}<button id="imp">📥 Excel'den yükle</button><button id="lbl">🏷 Etiket yazdır</button></div>
+  <div class="tabs">${[['hepsi','Hepsi'],['bugun','Bugün eklenen'],['hafta','Son 7 gün']].map(([k,n])=>`<button data-fl="${k}" class="${fl===k?'on':''}">${n}</button>`).join('')}<button id="imp">📥 Excel'den yükle</button></div>
   <div class="card"><div class="small mute" style="margin-bottom:4px">${list.length} kayıt</div>${list.slice(0,100).map(d=>{const n=nextMaint(d),[c]=state(n.left);return `<div class="li" data-id="${esc(d.id)}"><div><b>${esc(d.owner)}</b><div class="small mute">${esc(d.no)} · ${esc(d.model)}</div></div>${d.passive?'<span class="chip info">Pasif</span>':`<span class="chip ${c}">${n.left<0?Math.abs(n.left)+' g gecikti':n.left+' gün'}</span>`}</div>`}).join('')||'<p class="mute">Kayıt bulunamadı.</p>'}
   ${list.length>100?'<p class="small mute" style="margin-bottom:0">İlk 100 kayıt gösteriliyor, aramayı daraltın.</p>':''}</div>`;
   const qi = pv.querySelector('#q'); qi.oninput = () => { q=qi.value; pCihaz(pv); const n=pv.querySelector('#q'); n.focus(); n.setSelectionRange(q.length,q.length); };
@@ -400,21 +360,81 @@ function pCihaz(pv){
   pv.querySelectorAll('[data-fl]').forEach(b => b.onclick = () => { fl=b.dataset.fl; pCihaz(pv); });
   pv.querySelector('#add').onclick = () => deviceForm();
   pv.querySelector('#imp').onclick = () => importForm();
-  pv.querySelector('#lbl').onclick = () => labelPrint(list);
+}
+
+
+/* ---------- Kapı QR'ı okuma (kamera) ---------- */
+const loadJsQR = () => window.jsQR ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; s.onload=ok; s.onerror=()=>no(new Error('QR kütüphanesi yüklenemedi, internetinizi kontrol edin')); document.head.appendChild(s); });
+const qrToAddress = raw => {
+  raw = String(raw||'').trim();
+  if(!/^https?:\/\//i.test(raw)) return {text:raw, url:''};
+  try{ const u = new URL(raw);
+    for(const k of ['adres','address','addr','q','query']){ const v = u.searchParams.get(k); if(v) return {text:v.trim(), url:raw}; }
+  }catch(e){}
+  return {text:'', url:raw};
+};
+function scanQR(onText){
+  const bg = sheet(`<div class="row between"><h2>Kapı QR'ını okut</h2><button class="btn sec sm" data-close>Kapat</button></div>
+    <p class="small mute">Kamerayı kapıdaki QR koda tutun, otomatik okunur.</p>
+    <video id="qv" playsinline muted style="width:100%;border-radius:12px;background:#000;margin-top:8px;max-height:55vh;object-fit:cover"></video>
+    <canvas id="qc" style="display:none"></canvas>
+    <p id="qm" class="small mute" style="margin:8px 0 0">Kamera açılıyor…</p>
+    <div id="qr-res"></div>`);
+  const v = bg.querySelector('#qv'), c = bg.querySelector('#qc'), m = bg.querySelector('#qm'), res = bg.querySelector('#qr-res');
+  let stream = null, stop = false, timer = null;
+  const done = () => { stop = true; clearTimeout(timer); if(stream) stream.getTracks().forEach(t=>t.stop()); };
+  new MutationObserver((_, ob) => { if(!document.body.contains(bg)){ done(); ob.disconnect(); } }).observe(document.body, {childList:true});
+  const found = raw => {
+    done(); v.style.display = 'none'; m.textContent = '';
+    const r = qrToAddress(raw);
+    const safe = esc(raw);
+    res.innerHTML = `<div class="card" style="margin-top:8px"><div class="small mute">Okunan içerik</div><div class="code" style="margin-top:6px">${safe}</div>
+      ${r.text ? `<div class="small mute" style="margin-top:10px">Adres olarak yazılacak</div><input id="qt" value="${esc(r.text)}" style="margin-top:4px">` : `<p class="small mute" style="margin:10px 0 0">Bu bir web bağlantısı. Adresi içinden otomatik alamadım. Bağlantıyı açıp adresi kopyalayabilir veya aşağıya elle yazabilirsiniz.</p><input id="qt" placeholder="Adresi buraya yazın" style="margin-top:8px">`}
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="qok" style="flex:1">Adrese yaz</button>
+      ${r.url ? `<a class="btn sec" style="flex:1" href="${esc(r.url)}" target="_blank" rel="noopener">Bağlantıyı aç</a>` : ''}
+      <button class="btn sec" id="qre" style="flex:1">Tekrar oku</button></div></div>`;
+    res.querySelector('#qok').onclick = () => { const t = res.querySelector('#qt').value.trim(); if(!t){ toast('Adres boş'); return; } onText(t); bg.remove(); toast('Adres yazıldı'); };
+    res.querySelector('#qre').onclick = () => { bg.remove(); scanQR(onText); };
+  };
+  (async () => {
+    try{
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Bu tarayıcı kamerayı desteklemiyor');
+      await loadJsQR();
+      stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}, audio:false});
+      if(stop){ stream.getTracks().forEach(t=>t.stop()); return; }
+      v.srcObject = stream; await v.play(); m.textContent = 'QR kodu çerçeveye getirin…';
+      const ctx = c.getContext('2d', {willReadFrequently:true});
+      const tick = () => {
+        if(stop) return;
+        if(v.readyState >= 2 && v.videoWidth){
+          const w = Math.min(640, v.videoWidth), h = Math.round(w * v.videoHeight / v.videoWidth);
+          c.width = w; c.height = h; ctx.drawImage(v, 0, 0, w, h);
+          const code = window.jsQR(ctx.getImageData(0,0,w,h).data, w, h, {inversionAttempts:'attemptBoth'});
+          if(code && code.data){ found(code.data); return; }
+        }
+        timer = setTimeout(tick, 150);
+      };
+      tick();
+    }catch(e){
+      m.style.color = 'var(--bad)';
+      m.textContent = /denied|NotAllowed|Permission/i.test(String(e && (e.name||e.message))) ? 'Kamera izni verilmedi. Safari ayarlarından bu site için kamerayı açın.' : (e.message || 'Kamera açılamadı');
+    }
+  })();
 }
 
 function deviceForm(d){
   const edit = !!d;
   const nums = S.devices.map(x => +String(x.no||'').split('-')[1] || 0);
-  const v = d || {no:'ZS-' + (Math.max(1000, ...nums) + 1), owner:'', phone:'', address:'', model:Object.keys(MODELS)[0], serial:'', install:iso(Date.now()), warranty:24};
+  const v = d || {no:'ZR-' + (Math.max(1000, ...nums) + 1), owner:'', phone:'', address:'', model:Object.keys(MODELS)[0], serial:'', install:iso(Date.now()), warranty:24};
   const bg = sheet(`<div class="row between"><h2>${edit?'Müşteri bilgilerini düzenle':'Yeni cihaz kaydı'}</h2><button class="btn sec sm" data-close>Kapat</button></div>
   <form id="df"><label>Cihaz no (etikette görünür)</label><input name="no" value="${esc(v.no)}" required pattern="[A-Za-z0-9-]+">
   <label>Müşteri adı</label><input name="owner" value="${esc(v.owner)}" required><label>Telefon</label><input name="phone" type="tel" value="${esc(v.phone)}" required>
-  <label>Adres</label><input name="address" value="${esc(v.address)}"><label>Model</label><select name="model" ${edit?'disabled':''} required>${Object.keys(MODELS).map(m=>`<option ${m===v.model?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <label>Adres</label><input name="address" value="${esc(v.address)}"><button type="button" class="btn sec sm" id="qrscan" style="margin-top:8px">📷 Kapı QR'ını okut</button><label>Model</label><select name="model" ${edit?'disabled':''} required>${Object.keys(MODELS).map(m=>`<option ${m===v.model?'selected':''}>${esc(m)}</option>`).join('')}</select>
   <label>Seri no</label><input name="serial" value="${esc(v.serial)}"><label>Kurulum tarihi</label><input name="install" type="date" value="${esc(v.install)}" ${edit?'disabled':''} required>
   <label>Garanti (ay)</label><input name="warranty" type="number" value="${esc(v.warranty)}" min="0">
   <p id="derr" class="small" style="color:var(--bad)"></p><div id="dup"></div><button class="btn full" style="margin-top:12px">Kaydet</button></form>`);
   let warned = false;
+  bg.querySelector('#qrscan').onclick = () => scanQR(txt => { bg.querySelector('[name=address]').value = txt; });
   bg.querySelector('#df').onsubmit = async e => {
     e.preventDefault(); const f = Object.fromEntries(new FormData(e.target));
     if(S.devices.some(x => x.no === f.no && (!edit || x.id !== d.id))){ bg.querySelector('#derr').textContent='Bu cihaz no zaten kayıtlı.'; return; }
@@ -444,13 +464,12 @@ function pDetay(pv){
     <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" id="maint">Bakım / işlem kaydet</button><button class="btn sec" id="edit">Düzenle</button></div>
     <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="tel:${esc(d.phone.replace(/\s/g,''))}">Ara</a><a class="btn sec" style="flex:1" href="${esc(mapLink(d.address))}" target="_blank" rel="noopener">📍 Haritada aç</a></div>
     <div class="row" style="margin-top:8px"><button class="btn sec" style="flex:1" id="xw">Ek garanti</button><button class="btn sec" style="flex:1" id="pas">${d.passive?'Takibe al':'Pasife al'}</button></div>
-    <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Müşteri ekranını aç</a><button class="btn sec" id="lbl1">🏷 QR etiketi</button></div></div>
+    <div class="row" style="margin-top:8px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Müşteri ekranını aç</a></div></div>
   <div class="card"><h2>QR etiket adresi</h2><p class="small mute">Etiketteki QR kod bu adresi açar. Adres cihaza özeldir, başkası tahmin edemez.</p>
     <div class="code">${esc(url)}</div>
     <div class="row" style="margin-top:10px"><button class="btn sec sm" id="cp">Adresi kopyala</button></div></div>
   <div class="card"><h2>Filtreler</h2>${d.filters.map(f=>{const i=filterInfo(f),[fc]=state(i.left);return `<div class="flt"><div class="row between"><span style="font-size:14px">${esc(f.n)} <span class="mute small">(${f.l} ay${f.m?', özel':''})</span></span><span class="small" style="color:var(--${fc})">${i.left<0?Math.abs(i.left)+' g gecikti':i.left+' gün'}</span></div><div class="bar"><i style="width:${i.left<0?100:i.pct}%;background:var(--${fc})"></i></div></div>`}).join('')}</div>
   ${reqs.length?`<div class="card"><h2>Servis talepleri</h2>${reqs.map(r=>`<div class="li" style="cursor:default"><div><b>${esc(r.reason)}</b><div class="small mute">${esc(r.id)} · ${fdt(r.created||r.date)}</div></div><span class="chip ${(STATUS[r.status]||STATUS.yeni)[1]}">${(STATUS[r.status]||STATUS.yeni)[0]}</span></div>`).join('')}</div>`:''}
-  <div class="card"><h2>Okutmalar ve duyuru</h2><p class="small mute">Duyuru: ${S.settings.duy&&S.settings.duy.on&&d.duyAck===(S.settings.duy.id||1)?'okudu':'okumadı'}</p>${(d.okutma||[]).slice().reverse().slice(0,20).map(x=>`<div class="li" style="cursor:default"><div><b>${esc(fdt(x.t))}</b><div class="small mute">${esc(x.os)} · ${esc(x.br)}</div></div></div>`).join('')||'<p class="mute small">Henüz okutma yok.</p>'}</div>
   <div class="card"><h2>Geçmiş</h2><div class="tl">${d.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<div class="tli"><div class="row between"><b>${esc(h.title)}</b><span class="small mute">${fmt(h.date)}</span></div><div class="small mute">${(h.items||[]).map(esc).join(' · ')}</div></div>`).join('')}</div></div>
   <button class="btn red full" id="del" style="margin-top:16px">Kaydı sil</button>`;
   pv.querySelector('#back').onclick = e => { e.preventDefault(); sel=null; panel(); };
@@ -458,7 +477,6 @@ function pDetay(pv){
   pv.querySelector('#maint').onclick = () => maintForm(d);
   pv.querySelector('#edit').onclick = () => deviceForm(d);
   pv.querySelector('#xw').onclick = () => xwForm(d);
-  pv.querySelector('#lbl1').onclick = () => labelPrint([d]);
   pv.querySelector('#pas').onclick = async () => { d.passive = !d.passive; if(await saveDevice(d)){ panel(); toast(d.passive?'Pasife alındı':'Takibe alındı'); } };
   pv.querySelector('#del').onclick = async () => {
     if(!confirm(d.owner + ' kaydı silinsin mi?\nBu cihazın QR adresi de çalışmaz hale gelir. Geri alınamaz.')) return;
@@ -536,44 +554,6 @@ function pTalep(pv){
   pv.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { if(dev(b.dataset.go)){ tab='cihaz'; sel=b.dataset.go; panel(); } });
 }
 
-/* ---------- QR etiket yazdırma (30x50 mm) ---------- */
-const loadQR = () => window.qrcode ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload=ok; s.onerror=()=>no(new Error('QR kütüphanesi yüklenemedi, internetinizi kontrol edin')); document.head.appendChild(s); });
-function qrSvg(text){
-  const q = qrcode(0,'M'); q.addData(text); q.make();
-  const n = q.getModuleCount(), m = 2, t = n + 2*m; let p = '';
-  for(let r=0;r<n;r++) for(let c=0;c<n;c++) if(q.isDark(r,c)) p += `M${c+m} ${r+m}h1v1h-1z`;
-  return `<svg viewBox="0 0 ${t} ${t}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${p}" fill="#000"/></svg>`;
-}
-let LBL = {txt:'both', dir:'v', copies:1, cut:true};
-function labelPrint(list, o){
-  LBL = {...LBL, ...(o||{})};
-  if(!list.length){ toast('Yazdırılacak kayıt yok'); return; }
-  loadQR().then(() => {
-    const vert = LBL.dir==='v', w = vert?30:50, h = vert?50:30, k = vert?1:.85, st = S.settings;
-    const txt = d => (LBL.txt!=='phone' ? `<div style="font-weight:700;font-size:${(LBL.txt==='firm'?8:6.2)*k}pt">${esc(st.firm)}</div>` : '')
-      + (LBL.txt!=='firm' ? `<div style="font-weight:700;font-size:${(LBL.txt==='phone'?9:7.8)*k}pt">${esc(st.phone)}</div>` : '')
-      + `<div style="font-size:${5*k}pt">${esc(d.no)}</div>`;
-    const cells = list.flatMap(d => Array(Math.max(1,+LBL.copies||1)).fill(d));
-    const old = document.getElementById('pv-print'); if(old) old.remove();
-    const el = document.createElement('div'); el.id = 'pv-print';
-    const sv = {}; 
-    el.innerHTML = `<div class="noprint ptool"><select id="lb-txt">${[['both','Firma adı + telefon'],['phone','Sadece telefon'],['firm','Sadece firma adı']].map(([v,t])=>`<option value="${v}" ${v===LBL.txt?'selected':''}>${t}</option>`).join('')}</select>
-      <select id="lb-dir"><option value="v" ${vert?'selected':''}>Dikey 30×50 mm</option><option value="h" ${vert?'':'selected'}>Yatay 50×30 mm</option></select>
-      <label style="margin:0;font-weight:400">Adet <input id="lb-n" type="number" min="1" max="20" value="${esc(LBL.copies)}" style="width:60px;background:#fff;color:#000"></label>
-      <label style="margin:0;font-weight:400"><input id="lb-c" type="checkbox" ${LBL.cut?'checked':''} style="width:auto"> Kesim çizgisi</label>
-      <button class="btn" id="pr-go">🖨 Yazdır</button><button class="btn sec" id="pr-x">Kapat</button>
-      <span class="small" style="color:#444;flex-basis:100%">${cells.length} etiket. Yazdır penceresinde kağıt A4, ölçek %100 olsun ("sığdır" seçmeyin). İlk denemeyi düz kağıda yapın.</span></div>
-      <div class="lblgrid">${cells.map(d=>`<div class="lbl ${vert?'v':''} ${LBL.cut?'cut':''}" style="width:${w}mm;height:${h}mm"><div class="lq">${sv[d.id]||(sv[d.id]=qrSvg(link(d)))}</div><div class="lt">${txt(d)}</div></div>`).join('')}</div>`;
-    document.body.appendChild(el);
-    el.querySelector('#lb-txt').onchange = e => labelPrint(list,{txt:e.target.value});
-    el.querySelector('#lb-dir').onchange = e => labelPrint(list,{dir:e.target.value});
-    el.querySelector('#lb-n').onchange = e => labelPrint(list,{copies:Math.min(20,Math.max(1,+e.target.value||1))});
-    el.querySelector('#lb-c').onchange = e => labelPrint(list,{cut:e.target.checked});
-    el.querySelector('#pr-x').onclick = () => el.remove();
-    el.querySelector('#pr-go').onclick = () => { try { window.print(); } catch(err) { toast('Yazdırma açılamadı'); } };
-  }).catch(e => toast(e.message));
-}
-
 /* ---------- Excel'den toplu yükleme ---------- */
 const loadX = () => window.XLSX ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=ok; s.onerror=()=>no(new Error('Excel kütüphanesi yüklenemedi, internetinizi kontrol edin')); document.head.appendChild(s); });
 const col = (r, words, skip) => { for(const w of words){ const k = Object.keys(r).find(k=>{const l=k.toLocaleLowerCase('tr'); return l.includes(w) && !(skip && l.includes(skip));}); if(k) return r[k]; } return ''; };
@@ -598,7 +578,7 @@ function importForm(){
       seen.add(pk);
       const raw = String(col(r,['model','cihaz'])).toLocaleLowerCase('tr').trim();
       const model = (raw && Object.keys(MODELS).find(m=>m.toLocaleLowerCase('tr').includes(raw))) || DEFMODEL;
-      const nd = {id:token(), no:'ZS-'+(++n), owner, phone, address:String(col(r,['adres'])).trim(), model, serial:'', install:date, warranty:24, added:iso(Date.now()), passive: date < cut,
+      const nd = {id:token(), no:'ZR-'+(++n), owner, phone, address:String(col(r,['adres'])).trim(), model, serial:'', install:date, warranty:24, added:iso(Date.now()), passive: date < cut,
         filters:mkFilters(model,date), history:[{date,title:'Kurulum / son bakım',items:['Excel ile aktarıldı'],tech:''}]};
       hydrate(nd); out.push(nd);
     });
@@ -622,15 +602,14 @@ function importForm(){
 
 function customHtml(){
   const cf = S.settings.cf||{}, cm = S.settings.cm||{};
-  return `<div class="card"><h2>Cihaz modelleri</h2><p class="small mute">Tüm modeller. Silinen Herbaqua modelleri listeye geri gelmez, istediğinde yeniden eklenebilir.</p>${Object.keys(MODELS).map(n=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span class="small">${esc(n)} · ${MODELS[n].length} filtre</span><button class="btn red sm" data-dcm="${esc(n)}">Sil</button></div>`).join('')}</div>
-  <div class="card"><h2>Yeni filtre türü</h2><p class="small mute">Listede olmayan bir filtre için ad ve değişim süresi girin. Sonra bir modele ekleyebilirsiniz.</p>
+  return `<div class="card"><h2>Yeni filtre türü</h2><p class="small mute">Listede olmayan bir filtre için ad ve değişim süresi girin. Sonra bir modele ekleyebilirsiniz.</p>
   <form id="cff"><label>Filtre adı</label><input name="n" required maxlength="60"><label>Değişim süresi (ay)</label><input name="m" type="number" min="1" value="12" required><button class="btn full" style="margin-top:12px">Filtre türünü ekle</button></form>
   ${Object.entries(cf).map(([k,v])=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span class="small">${esc(v.n)} · ${esc(v.m)} ay</span><button class="btn red sm" data-dcf="${esc(k)}">Sil</button></div>`).join('')}</div>
   <div class="card"><h2>Yeni cihaz modeli</h2><p class="small mute">Model adını yazın, içindeki filtreleri sırayla işaretleyin.</p>
   <form id="cmf"><label>Model adı</label><input name="n" required maxlength="60">
   <label>Filtreler</label>${Object.entries(FT).map(([k,[n]])=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="f" value="${esc(k)}">${esc(n)}</label>`).join('')}
   <button class="btn full" style="margin-top:12px">Modeli ekle</button></form>
-  </div>`;
+  ${Object.keys(cm).map(n=>`<div class="row between" style="padding:8px 0;border-top:1px solid var(--line);margin-top:8px"><span class="small">${esc(n)} · ${cm[n].length} filtre</span><button class="btn red sm" data-dcm="${esc(n)}">Sil</button></div>`).join('')}</div>`;
 }
 function customBind(pv){
   const save = async msg => { if(await saveSettings()){ toast(msg); pAyar(pv); } };
@@ -645,9 +624,7 @@ function customBind(pv){
     const cf = {...S.settings.cf}; delete cf[k]; S.settings.cf = cf; delete S.settings.life[k]; applyCustom(); save('Filtre türü silindi'); });
   pv.querySelectorAll('[data-dcm]').forEach(b => b.onclick = () => { const n = b.dataset.dcm;
     if(S.devices.some(d=>d.model===n)) return toast('Bu modelde kayıtlı cihaz var, silinemez');
-    if(MODELS0[n]) S.settings.hm = [...new Set([...(S.settings.hm||[]), n])];
-    else { const cm = {...S.settings.cm}; delete cm[n]; S.settings.cm = cm; }
-    applyCustom(); save('Model silindi'); });
+    const cm = {...S.settings.cm}; delete cm[n]; S.settings.cm = cm; applyCustom(); save('Model silindi'); });
 }
 function pAyar(pv){
   const s = S.settings;
@@ -659,13 +636,8 @@ function pAyar(pv){
   <div class="card"><h2>Filtre değişim süreleri (ay)</h2><p class="small mute">Genel süreler. Tek bir müşteri için istisna gerekirse bakım girerken o seferlik değiştirin.</p>
   <form id="lf">${Object.entries(FT).map(([k,[n,m]])=>`<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span style="font-size:14px">${esc(n)}</span><input name="${k}" type="number" min="1" style="width:80px" value="${esc(s.life[k]??m)}"></div>`).join('')}
   <button class="btn full" style="margin-top:12px">Süreleri kaydet</button></form></div>
-  <div class="card"><h2>Müşteri duyurusu</h2><p class="small mute">Yazdığınız metin, QR kodunu okutan tüm müşterilerin ekranında en üstte görünür.</p>
-  <form id="duyf"><textarea name="t" rows="4" maxlength="500" style="width:100%">${esc((s.duy&&s.duy.t)||'')}</textarea>
-  <label class="chk" style="font-weight:400"><input type="checkbox" name="on" ${s.duy&&s.duy.on?'checked':''}>Duyuruyu yayınla</label>
-  <button class="btn full" style="margin-top:12px">Duyuruyu kaydet</button></form></div>
   ${customHtml()}`;
-  pv.querySelector('#duyf').onsubmit = async e => { e.preventDefault(); const f = new FormData(e.target); S.settings.duy = {t:String(f.get('t')||'').trim(), on:f.get('on')==='on', id:Date.now()}; if(await saveSettings()) toast('Duyuru kaydedildi'); };
-  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}, hm:S.settings.hm||[], duy:S.settings.duy||{}}), 'Ayarlar kaydedildi'); };
+  pv.querySelector('#sf').onsubmit = async e => { e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)); Object.assign(S.settings, {firm:f.firm, phone:f.phone, address:f.address, wa:f.wa}); await run(setDoc(doc(db,'settings','main'), {firm:S.settings.firm, phone:S.settings.phone, wa:S.settings.wa, address:S.settings.address||'', life:S.settings.life, cf:S.settings.cf||{}, cm:S.settings.cm||{}}), 'Ayarlar kaydedildi'); };
   pv.querySelector('#lf').onsubmit = async e => { e.preventDefault(); for(const [k,v] of new FormData(e.target)) { if(+v>0) S.settings.life[k]=+v; } if(await saveSettings()) toast('Süreler kaydedildi'); };
   customBind(pv);
 }
