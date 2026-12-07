@@ -364,7 +364,15 @@ function pCihaz(pv){
 
 
 /* ---------- Kapı QR'ı okuma (kamera) ---------- */
-const loadJsQR = () => window.jsQR ? Promise.resolve() : new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js'; s.onload=ok; s.onerror=()=>no(new Error('QR kütüphanesi yüklenemedi, internetinizi kontrol edin')); document.head.appendChild(s); });
+const loadJsQR = async () => {
+  if(window.jsQR) return;
+  const urls = ['https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js','https://unpkg.com/jsqr@1.4.0/dist/jsQR.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
+  for(const u of urls){
+    const ok = await new Promise(res => { const sc=document.createElement('script'); sc.src=u; sc.onload=()=>res(true); sc.onerror=()=>{ sc.remove(); res(false); }; document.head.appendChild(sc); });
+    if(ok && window.jsQR) return;
+  }
+  throw new Error('QR kütüphanesi yüklenemedi, internetinizi kontrol edin');
+};
 const qrToAddress = raw => {
   raw = String(raw||'').trim();
   if(!/^https?:\/\//i.test(raw)) return {text:raw, url:''};
