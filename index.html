@@ -429,7 +429,7 @@ function deviceForm(d){
   const bg = sheet(`<div class="row between"><h2>${edit?'Müşteri bilgilerini düzenle':'Yeni cihaz kaydı'}</h2><button class="btn sec sm" data-close>Kapat</button></div>
   <form id="df"><label>Cihaz no (etikette görünür)</label><input name="no" value="${esc(v.no)}" required pattern="[A-Za-z0-9-]+">
   <label>Müşteri adı</label><input name="owner" value="${esc(v.owner)}" required><label>Telefon</label><input name="phone" type="tel" value="${esc(v.phone)}" required>
-  <label>Adres</label><input name="address" value="${esc(v.address)}"><button type="button" class="btn sec sm" id="qrscan" style="margin-top:8px">📷 Kapı QR'ını okut</button><label>Model</label><select name="model" ${edit?'disabled':''} required>${Object.keys(MODELS).map(m=>`<option ${m===v.model?'selected':''}>${esc(m)}</option>`).join('')}</select>
+  <label>Adres</label><div class="row"><input name="address" value="${esc(v.address)}" style="flex:1;min-width:0"><button type="button" class="btn sec" id="qrscan" aria-label="Kapı QR'ını okut" title="Kapı QR'ını okut" style="flex:0 0 auto;padding:11px 14px;font-size:20px">📷</button></div><label>Model</label><select name="model" ${edit?'disabled':''} required>${Object.keys(MODELS).map(m=>`<option ${m===v.model?'selected':''}>${esc(m)}</option>`).join('')}</select>
   <label>Seri no</label><input name="serial" value="${esc(v.serial)}"><label>Kurulum tarihi</label><input name="install" type="date" value="${esc(v.install)}" ${edit?'disabled':''} required>
   <label>Garanti (ay)</label><input name="warranty" type="number" value="${esc(v.warranty)}" min="0">
   <p id="derr" class="small" style="color:var(--bad)"></p><div id="dup"></div><button class="btn full" style="margin-top:12px">Kaydet</button></form>`);
