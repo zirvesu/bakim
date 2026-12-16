@@ -13,7 +13,7 @@ h1,h2,h3{margin:0;line-height:1.2}h2{font-size:17px}h3{font-size:15px}a{color:va
 .wrap{max-width:560px;margin:0 auto;padding:16px 14px 90px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:12px;padding:12px 16px;font:600 15px system-ui,sans-serif;background:var(--brand);color:#fff;cursor:pointer;text-decoration:none}.btn.sec{background:var(--brand2);color:var(--brand)}.btn.red{background:var(--badb);color:var(--bad)}.btn.full{width:100%}.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
 .mute{color:var(--mute)}.small{font-size:13px}.row{display:flex;gap:8px;align-items:center}.between{justify-content:space-between}.chip{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600}.ok{background:var(--okb);color:var(--ok)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.info{background:var(--brand2);color:var(--brand)}
-input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;font:15px system-ui,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;min-height:44px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .sheetbg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
@@ -722,10 +722,11 @@ function maintForm(d, preReq){
   const bg = sheet(`<div class="row between"><h2>İşlem kaydet</h2><button class="btn sec sm" data-close>Kapat</button></div>
   <form id="mf"><label>İşlem türü</label><select name="title"><option>Periyodik bakım</option><option>Arıza servisi</option><option>Kontrol ziyareti</option></select>
   <label>Tarih</label><input type="date" name="date" value="${iso(Date.now())}" required>
+  ${d.filters.length?'':`<label>Cihaz modeli (evde gördüğünüz)</label><select name="model">${modelOpts(NOTRACK)}</select><div id="mfl"></div>`}
   <label style="${d.filters.length?'':'display:none'}">Değişen filtreler</label>${d.filters.map(f=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="f" value="${f.k}" ${filterInfo(f).left<=30?'checked':''}>${esc(f.n)} <span class="mute small">(${(S.settings.life[f.k]||(FT[f.k]||[0,12])[1])} ay)</span></label>`).join('')}
   <label>Ücret (₺)</label><input name="price" type="number" min="0" step="any" inputmode="decimal" placeholder="Örn. 1500">
   <label>Ödeme şekli</label><select name="pay"><option value="">Seçin</option><option value="nakit">Nakit</option><option value="kart">Kredi kartı</option></select>
-  <div style="${d.filters.length?'':'display:none'}"><label>Sonraki bakım süresi (ay) — sadece istisna için</label><input name="mo" type="number" min="1" placeholder="Boş bırakın: genel süre geçerli (örn. 8 yazın)">
+  <div data-mo style="${d.filters.length?'':'display:none'}"><label>Sonraki bakım süresi (ay) — sadece istisna için</label><input name="mo" type="number" min="1" placeholder="Boş bırakın: genel süre geçerli (örn. 8 yazın)">
   <p class="small mute" style="margin:4px 0 0">Yalnız işaretlediğiniz filtreler için, yalnız bu seferlik geçerli olur.</p></div>
   <label>Yapılan kontroller</label>${OPS.map(o=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="o" value="${esc(o)}">${esc(o)}</label>`).join('')}
   <label>TDS ölçümü (ppm)</label><input name="tds" type="number" min="0" placeholder="Örn. 15">
@@ -733,9 +734,17 @@ function maintForm(d, preReq){
   <label>Teknisyen</label><input name="tech">
   <label>Bağlı servis talebi</label><select name="req"><option value="">Yok</option>${open.map(r=>`<option value="${esc(r.id)}" ${r.id===preReq?'selected':''}>${esc(r.id)} · ${esc(r.reason)} (tamamlandı yap)</option>`).join('')}</select>
   <button class="btn full" style="margin-top:16px">Kaydet</button></form>`);
+  const ms = bg.querySelector('#mf [name=model]');
+  if(ms) ms.onchange = () => {
+    const ks = MODELS[ms.value] || [];
+    bg.querySelector('#mfl').innerHTML = ks.length ? '<label>Değişen filtreler</label>' + ks.map(k=>`<label class="chk" style="font-weight:400;margin:0"><input type="checkbox" name="f" value="${esc(k)}">${esc((FT[k]||[k])[0])}</label>`).join('') + '<p class="small mute" style="margin:4px 0 0">Bu cihazın takibi bugünkü işlem tarihinden başlar.</p>' : '';
+    bg.querySelector('[data-mo]').style.display = ks.length ? '' : 'none';
+  };
   bg.querySelector('#mf').onsubmit = async e => {
     e.preventDefault(); const fd = new FormData(e.target), date = fd.get('date'), fs = fd.getAll('f'), items = [], mo = +fd.get('mo')||0, price = +fd.get('price')||0, pay = fd.get('pay')||'';
     if(price>0 && !pay){ toast('Ücret girdiniz, ödeme şeklini seçin'); return; }
+    const picked = fd.get('model');
+    if(!d.filters.length && picked && MODELS[picked]){ d.model = picked; d.filters = mkFilters(picked, date); hydrate(d); }
     if(fs.length){ d.filters.forEach(f=>{ if(fs.includes(f.k)){ f.last=date; if(mo>0) f.m=mo; else delete f.m; } }); items.push(d.filters.filter(f=>fs.includes(f.k)).map(f=>f.n).join(', ')+' değişti'); }
     items.push(...fd.getAll('o')); if(fd.get('tds')) items.push('TDS: '+fd.get('tds')+' ppm'); if(fd.get('note')) items.push(fd.get('note'));
     d.history.push({date, title:fd.get('title'), items: items.length?items:['Kontrol yapıldı'], tech:fd.get('tech'), ...(price>0?{price,pay}:{})});
@@ -799,8 +808,8 @@ function serviceForm(devId, newExt){
     <div id="svl" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:8px;padding:0 6px"></div></div>
   <div data-p="yeni"><label>Ad soyad</label><input name="owner"><label>Telefon</label><input name="phone" type="tel">
     ${addrHtml('')}
-    <label>Cihaz modeli</label><select name="model">${modelOpts(DEFMODEL)}</select>
-    <label>Son bakım / kurulum tarihi (biliyorsanız değiştirin)</label><input type="date" name="last" value="${iso(Date.now())}">
+    <label>Cihaz modeli</label><select name="model">${modelOpts(NOTRACK)}</select>
+    <p class="small mute" style="margin:4px 0 0">Bilmiyorsanız böyle bırakın; evde “Servisi tamamla” derken seçersiniz.</p>
     ${extBox(newExt)}</div>
   <label>Sorun / iş</label><select name="reason">${REASONS.map(x=>`<option>${esc(x)}</option>`).join('')}</select>
   <label>Gün</label><input type="date" name="date" value="${iso(Date.now())}">
@@ -835,16 +844,21 @@ function serviceForm(devId, newExt){
       else {
         btn.disabled = true;
         const no = made ? made.no : 'ZR-' + (Math.max(1000, ...S.devices.map(x => +String(x.no||'').split('-')[1] || 0)) + 1);
-        const nd = {id: made ? made.id : token(), no, owner, phone, address:f.address.trim(), loc:getLoc(), model:f.model, ext:!!f.ext, serial:'', install:f.last||iso(Date.now()), warranty:0, added:iso(Date.now()), passive:false,
-          filters:f.model===NOTRACK?[]:mkFilters(f.model, f.last||iso(Date.now())), history:[]};
+        const nd = {id: made ? made.id : token(), no, owner, phone, address:f.address.trim(), loc:getLoc(), model:f.model, ext:!!f.ext, serial:'', install:iso(Date.now()), warranty:0, added:iso(Date.now()), passive:f.model!==NOTRACK,
+          filters:f.model===NOTRACK?[]:mkFilters(f.model, iso(Date.now())), history:[]};
         hydrate(nd);
-        if(!await saveDevice(nd)){ btn.disabled = false; return; }
+        try { await setDoc(doc(db,'devices',nd.id), devPayload(nd)); }
+        catch(x){ btn.disabled = false; er.textContent = 'Müşteri kaydedilemedi (' + (x.code||x.message) + '). Bu yazının ekran görüntüsünü gönderin.'; return; }
         d = made = nd;
       }
     }
     btn.disabled = true;
     const r = {id:'S-' + Date.now().toString(36).slice(-5).toUpperCase() + Math.floor(Math.random()*90+10), device:d.id, reason:f.reason, date:f.date, slot:f.slot, phone:d.phone, note:f.note||'', status:'plan', created:new Date().toISOString()};
-    if(await saveReq(r)){ bg.remove(); tab = 'talep'; rt = 'acik'; sel = null; panel(); toast('Servis oluşturuldu'); } else btn.disabled = false;
+    // Güvenlik kuralı yeni talebi yalnız "yeni" durumunda kabul edebilir: önce öyle açılır, sonra "Planlandı" yapılır.
+    try { await setDoc(doc(db,'requests',r.id), reqPayload({...r, status:'yeni'})); }
+    catch(x){ btn.disabled = false; er.textContent = 'Müşteri kayıtlı ama servis açılamadı (' + (x.code||x.message) + '). Bu yazının ekran görüntüsünü gönderin.'; return; }
+    const planned = await saveReq(r);
+    bg.remove(); tab = 'talep'; rt = 'acik'; sel = null; panel(); toast(planned ? 'Servis oluşturuldu' : 'Servis “Yeni talepler”de, orada “Servis oluştur”a basın');
   };
 }
 
